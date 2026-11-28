@@ -4,6 +4,7 @@ import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -15,6 +16,8 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.MenuBook
@@ -43,6 +46,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.bc.core.theme.AppTheme
+import com.bc.core.theme.AppTheme.colors
 import com.bc.core.theme.DMSerifDisplay
 import com.bc.core.widgets.AppAddBookCard
 import com.bc.core.widgets.AppCircularLoadingIndicator
@@ -70,62 +74,91 @@ fun HomeScreen(
                 AppCircularLoadingIndicator()
             }
         } else {
-            Column(
+            LazyColumn(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(AppTheme.dimensions.paddingBig),
                 verticalArrangement = Arrangement.spacedBy(24.dp)
             ) {
-                Row(modifier = Modifier.fillMaxWidth()) {
-                    Text(
-                        text = "Your current chapter",
-                        style = MaterialTheme.typography.headlineSmall.copy(
-                            fontFamily = DMSerifDisplay,
+                item {
+                    Row(modifier = Modifier.fillMaxWidth()) {
+                        Text(
+                            text = "Your current chapter",
+                            style = MaterialTheme.typography.headlineSmall.copy(
+                                fontFamily = DMSerifDisplay,
+                            )
                         )
-                    )
+                    }
                 }
-                if (uiState.bookInProgress == null) {
-                    AppAddBookCard(
+                item {
+                    if (uiState.bookInProgress == null) {
+                        AppAddBookCard(
+                            onClick = {
+                                onAction(HomeUIAction.OnAddBookInProgress)
+                            },
+                            label = "Add a book in progress",
+                            description = "Track your reading journey"
+                        )
+                    } else {
+                        BookInProgressItem(
+                            book = uiState.bookInProgress,
+                            onUpdateProgress = {
+                                onAction(HomeUIAction.OnCurrentPageChanged(it))
+                            },
+                            onFinishBook = {
+                                onAction(HomeUIAction.OnFinishBookInProgress(uiState.bookInProgress.id))
+                            }
+                        )
+                    }
+                }
+
+                item {
+                    Row(modifier = Modifier.fillMaxWidth()) {
+                        Text(
+                            text = "Your to-read shelf",
+                            style = MaterialTheme.typography.headlineSmall.copy(
+                                fontFamily = DMSerifDisplay,
+                            )
+                        )
+                    }
+                }
+
+                if (uiState.booksToRead.isEmpty()) {
+                    item {
+                        AppAddBookCard(
+                            onClick = {
+                                onAction(HomeUIAction.OnAddBookToRead)
+                            },
+                            label = "Add a future book",
+                            description = "Track your reading journey",
+                        )
+                    }
+                }
+
+
+                items(
+                    items = uiState.booksToRead,
+                    key = { it.id },
+                ) { book ->
+                    BookToReadUIItem(
+                        book = book,
                         onClick = {
-                            onAction(HomeUIAction.OnAddBookInProgress)
+                            // Handle book click
                         },
-                        label = "Add a book in progress",
-                        description = "Track your reading journey"
-                    )
-                } else {
-                    BookInProgressItem(
-                        book = uiState.bookInProgress,
-                        onUpdateProgress = {
-                            onAction(HomeUIAction.OnCurrentPageChanged(it))
-                        },
-                        onFinishBook = {
-                            onAction(HomeUIAction.OnFinishBookInProgress(uiState.bookInProgress.id))
-                        }
                     )
                 }
 
-                Row(modifier = Modifier.fillMaxWidth()) {
-                    Text(
-                        text = "Your to-read shelf",
-                        style = MaterialTheme.typography.headlineSmall.copy(
-                            fontFamily = DMSerifDisplay,
+                item {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.Center
+                    ) {
+                        Text(
+                            text = "A few pages. A little more room for yourself.",
+                            style = MaterialTheme.typography.titleSmall,
+                            color = colors.secondary,
                         )
-                    )
-                }
-                AppAddBookCard(
-                    onClick = {},
-                    label = "Add a future book",
-                    description = "Track your reading journey"
-                )
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.Center
-                ) {
-                    Text(
-                        text = "A few pages. A little more room for yourself.",
-                        style = MaterialTheme.typography.titleSmall,
-                        color = AppTheme.colors.secondary,
-                    )
+                    }
                 }
             }
         }
@@ -140,8 +173,6 @@ private fun BookInProgressItem(
     onUpdateProgress: (Long) -> Unit,
     onFinishBook: () -> Unit,
 ) {
-    val colors = AppTheme.colors
-
     val currentPage = book.currentPage ?: 0L
     val totalPages = book.totalPages ?: 0L
 
@@ -294,6 +325,72 @@ private fun BookInProgressItem(
     }
 }
 
+@Composable
+private fun BookToReadUIItem(
+    book: BookData,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit,
+) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .clickable {
+                onClick()
+            }
+            .padding(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        BookCover(
+            book = book,
+            modifier = Modifier.size(
+                width = 64.dp,
+                height = 98.dp,
+            ),
+        )
+
+        Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(5.dp),
+        ) {
+            Text(
+                text = book.title,
+                style = MaterialTheme.typography.titleMedium,
+                color = colors.textPrimary,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 1,
+                overflow = TextOverflow.Clip,
+            )
+
+            Text(
+                text = book.author,
+                style = MaterialTheme.typography.bodyMedium,
+                color = colors.textSecondary,
+                maxLines = 1,
+                overflow = TextOverflow.Clip,
+            )
+
+            if (book.genre != null) {
+                Text(
+                    text = book.genre?.displayName() ?: "",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.textSecondary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Clip,
+                )
+            }
+        }
+
+        Text(
+            text = "${book.totalPages.toString()} pages",
+            style = MaterialTheme.typography.bodyLarge,
+            color = colors.textPrimary,
+            fontWeight = FontWeight.SemiBold,
+            maxLines = 1,
+            overflow = TextOverflow.Clip,
+        )
+    }
+}
 
 @Composable
 private fun ReadingActionButton(
@@ -303,8 +400,6 @@ private fun ReadingActionButton(
     modifier: Modifier = Modifier,
     primary: Boolean,
 ) {
-    val colors = AppTheme.colors
-
     val backgroundColor = if (primary) {
         colors.primary
     } else {
@@ -376,7 +471,7 @@ fun ReadingActionButtonPreview() {
         ReadingActionButton(
             text = stringResource(R.string.update_progress),
             icon = Icons.AutoMirrored.Outlined.MenuBook,
-            onClick = {  },
+            onClick = { },
             modifier = Modifier.weight(1f),
             primary = true,
         )
@@ -384,7 +479,7 @@ fun ReadingActionButtonPreview() {
         ReadingActionButton(
             text = stringResource(R.string.finish_book),
             icon = Icons.Default.Check,
-            onClick = {  },
+            onClick = { },
             modifier = Modifier.weight(1f),
             primary = false,
         )

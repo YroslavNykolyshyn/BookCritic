@@ -3,6 +3,7 @@ package com.bc.home
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.bc.core.navigation.AddBookInProgress
+import com.bc.core.navigation.AddBookToRead
 import com.bc.core.navigation.FinishBook
 import com.bc.core.navigation.INavigation
 import com.bc.model.repository.BookRepository
@@ -26,6 +27,7 @@ class HomeViewModel @Inject constructor(
 
     init {
         observeBookInProgress()
+        observeBookToRead()
     }
 
     fun onAction(action: HomeUIAction) {
@@ -39,6 +41,10 @@ class HomeViewModel @Inject constructor(
             }
             is HomeUIAction.OnFinishBookInProgress -> {
                 navigation.goTo(FinishBook(action.id))
+            }
+
+            HomeUIAction.OnAddBookToRead -> {
+                navigation.goTo(AddBookToRead)
             }
         }
     }
@@ -64,6 +70,26 @@ class HomeViewModel @Inject constructor(
         }
     }
 
+    private fun observeBookToRead() {
+        viewModelScope.launch {
+            _uiState.update {
+                it.copy(isLoading = true)
+            }
+
+            bookRepository.observeBooks()
+                .map { books ->
+                    books.filter { it.status == ReadingStatus.TO_READ }
+                }
+                .collect { books ->
+                    _uiState.update {
+                        it.copy(
+                            booksToRead = books,
+                            isLoading = false,
+                        )
+                    }
+                }
+        }
+    }
     private fun updateReadingProgress(currentPage: Long) {
         val book = _uiState.value.bookInProgress ?: return
 
