@@ -43,8 +43,8 @@ interface BookDao {
     )
     fun searchBooks(query: String): Flow<List<BookEntity>>
 
-    @Query("SELECT COUNT(*) FROM book WHERE status = 'ALREADY_READ'")
-    fun observeBookCount(): Flow<Int>
+    @Query("SELECT COUNT(*) FROM book WHERE status = :status")
+    fun observeBookCount(status: String): Flow<Int>
 
     @Query("""
     UPDATE book
@@ -52,4 +52,7 @@ interface BookDao {
     WHERE id = :bookId
 """)
     suspend fun toggleFavorite(bookId: String): Int
+
+    @Query("SELECT * FROM book WHERE status = :status")
+    fun observeBooksByStatus(status: String): Flow<List<BookWithGenre>>
 }

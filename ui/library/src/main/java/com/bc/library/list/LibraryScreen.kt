@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -131,8 +132,9 @@ fun LibraryScreen(
                     ),
                 ) {
                     item {
-                        Column(
-                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.Top,
                         ) {
                             Text(
                                 text = "Already read",
@@ -141,6 +143,14 @@ fun LibraryScreen(
                                 ),
                                 color = colors.textPrimary,
                                 fontWeight = FontWeight.Bold,
+                            )
+
+                            Spacer(modifier = Modifier.width(12.dp))
+
+                            Text(
+                                text = state.books.size.toString(),
+                                style = MaterialTheme.typography.headlineSmall,
+                                color = colors.secondary,
                             )
                         }
                     }

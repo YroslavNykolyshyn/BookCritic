@@ -62,9 +62,7 @@ class LibraryViewModel @Inject constructor(
                 it.copy(isLoading = true)
             }
             combine(
-                bookRepository.observeBooks().map { books ->
-                    books.filter { it.status == ReadingStatus.ALREADY_READ }
-                },
+                bookRepository.observeBooks(ReadingStatus.ALREADY_READ),
                 uiState.map { it.searchQuery }
                     .distinctUntilChanged(),
             ) { books, query ->

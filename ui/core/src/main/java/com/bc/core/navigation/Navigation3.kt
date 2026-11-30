@@ -16,6 +16,9 @@ data object AddBookToRead: NavKey
 data class FinishBook(val bookId: String) : NavKey
 
 @Serializable
+data object ViewAllToReadBooks: NavKey
+
+@Serializable
 data object Library : NavKey
 
 @Serializable
