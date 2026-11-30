@@ -1,0 +1,19 @@
+package com.bc.home.book_to_read
+
+import com.bc.model.repository.BookGenre
+import com.bc.model.repository.ReadingStatus
+
+data class BookToReadState(
+    val bookToReadItem: BookToReadItem = BookToReadItem(),
+    val isSaving: Boolean = false,
+)
+
+data class BookToReadItem(
+    val coverPath: String? = "",
+    val name: String = "",
+    val author: String = "",
+    val totalPages: Int = 0,
+    val bookStatus: ReadingStatus = ReadingStatus.TO_READ,
+    val selectedCoverUri: String? = null,
+    val genre: BookGenre? = null,
+)

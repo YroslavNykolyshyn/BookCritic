@@ -224,6 +224,7 @@ fun BookInProgressScreen(
                     },
                 )
 
+                // Genre
                 BookGenreDropdown(
                     genres = genres,
                     selectedGenreId = state.bookInProgressItem.genre?.id,
