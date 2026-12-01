@@ -80,6 +80,7 @@ class BookInProgressViewModel @Inject constructor(
                     totalPages = item.totalPages.toLong(),
                     currentPage = item.currentPage.toLong(),
                     genre = item.genre,
+                    startedDate = System.currentTimeMillis()
                 ),
                 selectedCoverUri = item.selectedCoverUri?.let(Uri::parse),
             )
