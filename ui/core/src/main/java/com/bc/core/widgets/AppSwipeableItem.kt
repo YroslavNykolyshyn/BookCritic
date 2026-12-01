@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material3.Icon
@@ -25,7 +26,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.IntOffset
@@ -33,12 +33,17 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import com.bc.core.theme.AppTheme.colors
 
+enum class SwipeItemType {
+    Favorite,
+    Delete,
+}
 @Composable
 fun SwipeableBookItem(
-    bookId: String,
-    isFavorite: Boolean,
-    onPinClick: () -> Unit,
     modifier: Modifier = Modifier,
+    bookId: String,
+    isFavorite: Boolean = false,
+    type: SwipeItemType,
+    onAction: () -> Unit,
     content: @Composable (Modifier) -> Unit,
 ) {
     val actionWidth = 80.dp
@@ -63,28 +68,14 @@ fun SwipeableBookItem(
         Box(modifier = Modifier.matchParentSize()) {
             if (dragOffset > 0f) {
                 SwipeActionButton(
-                    icon = if (isFavorite) {
-                        Icons.Filled.Favorite
-                    } else {
-                        Icons.Outlined.FavoriteBorder
-                    },
-                    contentColor = if (isFavorite) {
-                        Color(0xFFAD3659)
-                    } else {
-                        Color.White
-                    },
-                    contentDescription = if (isFavorite) {
-                        "Unpin book"
-                    } else {
-                        "Pin book"
-                    },
-                    isActive = isFavorite,
+                    type = type,
+                    isFavorite = isFavorite,
                     modifier = Modifier
                         .align(Alignment.CenterStart)
                         .width(actionWidth)
                         .fillMaxHeight(),
                     onClick = {
-                        onPinClick()
+                        onAction()
                         dragOffset = 0f
                     },
                 )
@@ -128,15 +119,48 @@ fun SwipeableBookItem(
 @Composable
 private fun SwipeActionButton(
     modifier: Modifier = Modifier,
-    icon: ImageVector,
-    contentColor: Color,
-    contentDescription: String,
-    isActive: Boolean = false,
+    type: SwipeItemType,
+    isFavorite: Boolean = false,
     onClick: () -> Unit,
 ) {
+    val icon = when (type) {
+        SwipeItemType.Favorite -> {
+            if (isFavorite) Icons.Filled.Favorite
+            else Icons.Outlined.FavoriteBorder
+        }
+
+        SwipeItemType.Delete -> Icons.Default.Delete
+    }
+
+    val contentColor = when (type) {
+        SwipeItemType.Favorite -> {
+            if (isFavorite) Color(0xFFAD3659)
+            else Color.White
+        }
+
+        SwipeItemType.Delete -> Color.White
+    }
+
+    val backgroundColor = when (type) {
+        SwipeItemType.Favorite -> {
+            if (isFavorite) colors.surface
+            else colors.primary
+        }
+
+        SwipeItemType.Delete -> Color(0xFFBA1A1A)
+    }
+
+    val contentDescription = when (type) {
+        SwipeItemType.Favorite -> {
+            if (isFavorite) "Unpin book" else "Pin book"
+        }
+
+        SwipeItemType.Delete -> "Delete book"
+    }
+
     Surface(
         modifier = modifier.clickable(onClick = onClick),
-        color = if (isActive) colors.surface else colors.primary,
+        color = backgroundColor,
         contentColor = contentColor,
     ) {
         Box(contentAlignment = Alignment.Center) {

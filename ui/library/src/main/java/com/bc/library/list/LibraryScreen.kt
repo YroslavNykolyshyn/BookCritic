@@ -64,6 +64,7 @@ import com.bc.core.theme.AppTheme.colors
 import com.bc.core.theme.DMSerifDisplay
 import com.bc.core.theme.MaterialAppTheme
 import com.bc.core.widgets.AppCircularLoadingIndicator
+import com.bc.core.widgets.SwipeItemType
 import com.bc.core.widgets.SwipeableBookItem
 import com.bc.core.widgets.displayName
 import com.bc.model.repository.BookGenre
@@ -162,7 +163,8 @@ fun LibraryScreen(
                         SwipeableBookItem(
                             isFavorite = book.isFavorite,
                             bookId = book.id,
-                            onPinClick = {
+                            type = SwipeItemType.Favorite,
+                            onAction = {
                                 onAction(LibraryUIAction.OnFavoriteBookClicked(book.id))
                             },
                         ) { cardModifier ->

@@ -16,6 +16,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.bc.core.theme.AppTheme
 import com.bc.core.widgets.AppTopBar
+import com.bc.core.widgets.SwipeItemType
+import com.bc.core.widgets.SwipeableBookItem
 import com.bc.home.BookToReadUIItem
 import com.bc.home.ReadingActionButton
 
@@ -44,12 +46,21 @@ fun BookToReadListScreen(
                 items = state.books,
                 key = { it.id },
             ) { book ->
-                BookToReadUIItem(
-                    book = book,
-                    onClick = {
-                        // Handle book click
-                    },
-                )
+                SwipeableBookItem(
+                    bookId = book.id,
+                    type = SwipeItemType.Delete,
+                    onAction = {
+                        onAction(BookToReadListUIAction.OnDeleteBookToRead(book))
+                    }
+                ) { cardModifier ->
+                    BookToReadUIItem(
+                        modifier = cardModifier,
+                        book = book,
+                        onClick = {
+                            // No action needed
+                        },
+                    )
+                }
             }
 
             item {

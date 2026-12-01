@@ -55,6 +55,8 @@ import com.bc.core.theme.AppTheme.colors
 import com.bc.core.theme.DMSerifDisplay
 import com.bc.core.widgets.AppAddBookCard
 import com.bc.core.widgets.AppCircularLoadingIndicator
+import com.bc.core.widgets.SwipeItemType
+import com.bc.core.widgets.SwipeableBookItem
 import com.bc.core.widgets.displayName
 import com.bc.model.repository.BookData
 import kotlin.math.roundToInt
@@ -141,27 +143,29 @@ fun HomeScreen(
                         )
                     }
 
-                    Spacer(modifier = Modifier.weight(1f))
+                    if (uiState.booksToRead.isNotEmpty()) {
+                        Spacer(modifier = Modifier.weight(1f))
 
-                    TextButton(
-                        onClick = {
-                            onAction(HomeUIAction.OnViewAllBooks)
-                        },
-                        contentPadding = PaddingValues(0.dp),
-                    ) {
-                        Text(
-                            text = "View all",
-                            style = MaterialTheme.typography.titleMedium,
-                            color = colors.primary,
-                        )
+                        TextButton(
+                            onClick = {
+                                onAction(HomeUIAction.OnViewAllBooks)
+                            },
+                            contentPadding = PaddingValues(0.dp),
+                        ) {
+                            Text(
+                                text = "View all",
+                                style = MaterialTheme.typography.titleMedium,
+                                color = colors.primary,
+                            )
 
-                        Spacer(modifier = Modifier.width(4.dp))
+                            Spacer(modifier = Modifier.width(4.dp))
 
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowForward,
-                            contentDescription = "View all books",
-                            tint = colors.primary,
-                        )
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Filled.ArrowForward,
+                                contentDescription = "View all books",
+                                tint = colors.primary,
+                            )
+                        }
                     }
                 }
             }
@@ -178,15 +182,24 @@ fun HomeScreen(
                 }
             } else {
                 items(
-                    items = uiState.booksToRead,
+                    items = uiState.booksToRead.take(3),
                     key = { it.id },
                 ) { book ->
-                    BookToReadUIItem(
-                        book = book,
-                        onClick = {
-                            // Handle book click
-                        },
-                    )
+                    SwipeableBookItem(
+                        bookId = book.id,
+                        type = SwipeItemType.Delete,
+                        onAction = {
+                            onAction(HomeUIAction.OnDeleteBookToRead(book))
+                        }
+                    ) { cardModifier ->
+                        BookToReadUIItem(
+                            modifier = cardModifier,
+                            book = book,
+                            onClick = {
+                                // No action needed
+                            },
+                        )
+                    }
                 }
 
                 item {

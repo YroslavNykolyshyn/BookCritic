@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.bc.core.navigation.AddBookToRead
 import com.bc.core.navigation.INavigation
+import com.bc.model.repository.BookData
 import com.bc.model.repository.IBookRepository
 import com.bc.model.repository.ReadingStatus
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -36,6 +37,10 @@ class BookToReadListViewModel @Inject constructor(
             BookToReadListUIAction.OnAddBookToRead -> {
                 navigation.goTo(AddBookToRead)
             }
+
+            is BookToReadListUIAction.OnDeleteBookToRead -> {
+                deleteBook(action.book)
+            }
         }
     }
 
@@ -48,6 +53,12 @@ class BookToReadListViewModel @Inject constructor(
                     )
                 }
             }
+        }
+    }
+
+    private fun deleteBook(book: BookData) {
+        viewModelScope.launch {
+            bookRepository.deleteBook(book = book)
         }
     }
 }

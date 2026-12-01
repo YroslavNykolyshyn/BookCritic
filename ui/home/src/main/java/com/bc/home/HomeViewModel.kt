@@ -7,6 +7,7 @@ import com.bc.core.navigation.AddBookToRead
 import com.bc.core.navigation.FinishBook
 import com.bc.core.navigation.INavigation
 import com.bc.core.navigation.ViewAllToReadBooks
+import com.bc.model.repository.BookData
 import com.bc.model.repository.BookRepository
 import com.bc.model.repository.ReadingStatus
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -49,6 +50,10 @@ class HomeViewModel @Inject constructor(
 
             HomeUIAction.OnViewAllBooks -> {
                 navigation.goTo(ViewAllToReadBooks)
+            }
+
+            is HomeUIAction.OnDeleteBookToRead -> {
+                deleteBook(action.book)
             }
         }
     }
@@ -95,6 +100,12 @@ class HomeViewModel @Inject constructor(
             bookRepository.updateBook(
                 book.copy(currentPage = currentPage)
             )
+        }
+    }
+
+    private fun deleteBook(book: BookData) {
+        viewModelScope.launch {
+            bookRepository.deleteBook(book = book)
         }
     }
 }
