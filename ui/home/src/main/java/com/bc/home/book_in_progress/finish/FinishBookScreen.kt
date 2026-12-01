@@ -8,6 +8,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import com.bc.core.R
 import com.bc.core.widgets.AppBottomBarButton
+import com.bc.core.widgets.AppCircularLoadingIndicator
 import com.bc.core.widgets.AppTopBar
 import com.bc.core.widgets.BookContentLayout
 import com.bc.model.repository.BookGenre
@@ -37,26 +38,37 @@ fun FinishBookScreen(
             )
         }
     ) { paddingValues ->
+        if (state.isSaving) {
+            AppCircularLoadingIndicator()
+        }
         BookContentLayout(
             paddingValues = paddingValues,
             title = state.book?.title ?: "",
             author = state.book?.author ?: "",
             rating = state.rating,
             startedDate = state.book?.startedDate,
-            finishedDate = state.book?.finishedDate,
+            finishedDate = System.currentTimeMillis(),
             summary = state.summary,
             note = state.note,
-            onTitleChanged = { },
-            onAuthorChanged = { },
+            onTitleChanged = {
+                // No action needed
+            },
+            onAuthorChanged = {
+                // No action needed
+            },
             onRatingChanged = { onAction(FinishBookUIAction.OnRatingChanged(it)) },
-            onStartedDateChanged = { },
-            onFinishedDateChanged = { },
+            onStartedDateChanged = {
+                // No action needed
+            },
+            onFinishedDateChanged = {
+                // No action needed
+            },
             onSummaryChanged = { onAction(FinishBookUIAction.OnSummaryChanged(it)) },
             onNoteChanged = { onAction(FinishBookUIAction.OnNoteChanged(it)) },
             onCoverChange = {
-
+                // No action needed
             },
-            selectedCoverUri = "",
+            selectedCoverUri = state.book?.coverPath,
             genres = genres,
             selectedGenreId = state.genre?.id,
             onGenreSelected = {
