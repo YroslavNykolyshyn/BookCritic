@@ -5,9 +5,9 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 
 interface IBookRepository {
-    fun observeBooks(): Flow<List<BookData>>
+    fun observeBooks(status: ReadingStatus): Flow<List<BookData>>
 
-    suspend fun observeBooksCount(): Flow<Int>
+    suspend fun observeBooksCount(status: ReadingStatus): Flow<Int>
     suspend fun getBookById(id: String): BookData?
     suspend fun saveBook(
         book: BookData,

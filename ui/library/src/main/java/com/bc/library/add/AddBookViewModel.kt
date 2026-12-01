@@ -8,6 +8,7 @@ import com.bc.core.navigation.INavigation
 import com.bc.model.repository.BookData
 import com.bc.model.repository.BookGenre
 import com.bc.model.repository.IBookRepository
+import com.bc.model.repository.ReadingStatus
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -145,7 +146,7 @@ class AddBookViewModel @Inject constructor(
 
     private fun observeReadBookCount() {
         viewModelScope.launch {
-            bookRepository.observeBooksCount().collect { count ->
+            bookRepository.observeBooksCount(status = ReadingStatus.ALREADY_READ).collect { count ->
                 _uiState.update { state ->
                     state.copy(
                         readBookCount = count

@@ -6,13 +6,14 @@ import com.bc.core.navigation.AddBookInProgress
 import com.bc.core.navigation.AddBookToRead
 import com.bc.core.navigation.FinishBook
 import com.bc.core.navigation.INavigation
+import com.bc.core.navigation.ViewAllToReadBooks
+import com.bc.model.repository.BookData
 import com.bc.model.repository.BookRepository
 import com.bc.model.repository.ReadingStatus
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -46,6 +47,14 @@ class HomeViewModel @Inject constructor(
             HomeUIAction.OnAddBookToRead -> {
                 navigation.goTo(AddBookToRead)
             }
+
+            HomeUIAction.OnViewAllBooks -> {
+                navigation.goTo(ViewAllToReadBooks)
+            }
+
+            is HomeUIAction.OnDeleteBookToRead -> {
+                deleteBook(action.book)
+            }
         }
     }
 
@@ -55,14 +64,11 @@ class HomeViewModel @Inject constructor(
                 it.copy(isLoading = true)
             }
 
-            bookRepository.observeBooks()
-                .map { books ->
-                    books.firstOrNull { it.status == ReadingStatus.READING }
-                }
+            bookRepository.observeBooks(ReadingStatus.READING)
                 .collect { book ->
                     _uiState.update {
                         it.copy(
-                            bookInProgress = book,
+                            bookInProgress = book.firstOrNull(),
                             isLoading = false,
                         )
                     }
@@ -76,10 +82,7 @@ class HomeViewModel @Inject constructor(
                 it.copy(isLoading = true)
             }
 
-            bookRepository.observeBooks()
-                .map { books ->
-                    books.filter { it.status == ReadingStatus.TO_READ }
-                }
+            bookRepository.observeBooks(ReadingStatus.TO_READ)
                 .collect { books ->
                     _uiState.update {
                         it.copy(
@@ -97,6 +100,12 @@ class HomeViewModel @Inject constructor(
             bookRepository.updateBook(
                 book.copy(currentPage = currentPage)
             )
+        }
+    }
+
+    private fun deleteBook(book: BookData) {
+        viewModelScope.launch {
+            bookRepository.deleteBook(book = book)
         }
     }
 }

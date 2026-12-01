@@ -24,13 +24,16 @@ class BookRepository @Inject constructor(
     private val coverStorage: BookCoverStorage,
     @ApplicationScope appScope: CoroutineScope,
 ) : IBookRepository {
-    override fun observeBooks(): Flow<List<BookData>> =
-        dao.observeBooks().map { entities ->
-            entities.map { it.toDomain() }
-        }
+    override fun observeBooks(
+        status: ReadingStatus,
+    ): Flow<List<BookData>> =
+        dao.observeBooksByStatus(status.value)
+            .map { entities ->
+                entities.map { it.toDomain() }
+            }
 
-    override suspend fun observeBooksCount(): Flow<Int> {
-        return dao.observeBookCount()
+    override suspend fun observeBooksCount(status: ReadingStatus): Flow<Int> {
+        return dao.observeBookCount(status.value)
     }
 
     override suspend fun getBookById(id: String): BookData? =
