@@ -4,10 +4,12 @@ import com.bc.database.genre.BookGenreEntity
 import com.bc.model.repository.BookData
 import com.bc.model.repository.BookGenre
 import com.bc.model.repository.ReadingStatus
+import com.bc.model.repository.RecommendedBook
+import com.bc.model.repository.toBookGenre
 
 fun BookWithGenre.toDomain() = book.toDomain(genre = genre?.toDomain())
 
-fun BookEntity.toDomain(genre: BookGenre?)   = BookData(
+fun BookEntity.toDomain(genre: BookGenre?) = BookData(
     id = id,
     title = title,
     author = author,
@@ -52,3 +54,23 @@ fun BookGenre.toEntity() = BookGenreEntity(
     id = id,
     name = name,
 )
+
+fun RecommendedBook.toBookData(
+    status: ReadingStatus,
+    searchedGenres: List<String> = emptyList(),
+) = BookData(
+    id = id,
+    title = title,
+    author = author,
+    genre = resolveGenre(searchedGenres),
+    status = status,
+    coverPath = null,
+    totalPages = pageCount,
+)
+
+private fun RecommendedBook.resolveGenre(searchedGenres: List<String>): BookGenre? {
+    val matchedSearch = searchedGenres.firstOrNull { searched ->
+        genres.any { it.contains(searched, ignoreCase = true) }
+    }
+    return (listOfNotNull(matchedSearch) + genres + searchedGenres).toBookGenre()
+}

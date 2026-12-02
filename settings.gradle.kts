@@ -29,6 +29,7 @@ rootProject.name = "BookCritic"
 include(":app")
 include(":ui")
 include(":data")
+include(":api")
 include(":data:model")
 include(":data:database")
 include(":ui:core")
