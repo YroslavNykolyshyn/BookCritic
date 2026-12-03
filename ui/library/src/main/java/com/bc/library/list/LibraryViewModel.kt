@@ -37,10 +37,6 @@ class LibraryViewModel @Inject constructor(
                 navigation.goTo(AddLibraryBook)
             }
 
-            LibraryUIAction.OnFilterClicked -> {
-                // Open your filter UI.
-            }
-
             LibraryUIAction.OnSearchStopped -> onSearchStopped()
 
             is LibraryUIAction.OnSearchChanged ->
@@ -68,9 +64,9 @@ class LibraryViewModel @Inject constructor(
             ) { books, query ->
                 books.filterBooks(query).map { it.toUiModel() }
             }.collect { books ->
-                _uiState.update {
-                    it.copy(
-                        books = books,
+                _uiState.update { libraryUiState ->
+                    libraryUiState.copy(
+                        books = books.sortedByDescending { it.isFavorite },
                         isLoading = false,
                     )
                 }

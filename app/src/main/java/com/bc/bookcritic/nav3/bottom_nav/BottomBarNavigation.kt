@@ -21,6 +21,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -44,7 +45,7 @@ fun BottomBarNavigation(
         BottomBarItem.bottomBarItems.forEach { destination ->
             FloatingNavigationItem(
                 selected = selectedDestination == destination.key,
-                icon = destination.icon,
+                icon = destination.icon(),
                 label = destination.label,
                 onClick = {
                     onDestinationClick(destination.key)
@@ -57,7 +58,7 @@ fun BottomBarNavigation(
 @Composable
 private fun FloatingNavigationItem(
     selected: Boolean,
-    icon: ImageVector,
+    icon: Painter,
     label: String,
     onClick: () -> Unit,
 ) {
@@ -75,7 +76,7 @@ private fun FloatingNavigationItem(
             horizontalArrangement = Arrangement.Center,
         ) {
             Icon(
-                imageVector = icon,
+                painter = icon,
                 contentDescription = label,
                 tint = if (selected) colors.primary else colors.secondary,
             )

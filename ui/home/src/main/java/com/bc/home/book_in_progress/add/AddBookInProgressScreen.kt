@@ -243,7 +243,6 @@ fun BookInProgressScreen(
                         onAction(BookInProgressUIAction.OnPageChanged(it))
                     }
                 )
-
             }
         }
     }

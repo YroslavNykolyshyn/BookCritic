@@ -22,9 +22,6 @@ data object ViewAllToReadBooks: NavKey
 data object Library : NavKey
 
 @Serializable
-data object Stats : NavKey
-
-@Serializable
 data object AddLibraryBook: NavKey
 
 @Serializable

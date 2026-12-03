@@ -13,7 +13,7 @@ data class BookInProgressItem(
     val name: String = "",
     val author: String = "",
     val currentPage: Int = 0,
-    val totalPages: Int = 0,
+    val totalPages: String = "",
     val bookStatus: ReadingStatus = ReadingStatus.READING,
     val selectedCoverUri: String? = null,
     val genre: BookGenre? = null,

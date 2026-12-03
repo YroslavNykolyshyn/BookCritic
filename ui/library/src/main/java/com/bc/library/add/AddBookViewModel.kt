@@ -89,6 +89,10 @@ class AddBookViewModel @Inject constructor(
             is AddBookUIAction.OnCustomGenreAdded -> {
                 addCustomGenre(action.name)
             }
+
+            is AddBookUIAction.OnTotalPagesChanged -> updateBookItem {
+                copy(totalPages = totalPages)
+            }
         }
     }
 
@@ -115,10 +119,10 @@ class AddBookViewModel @Inject constructor(
                 rating = item.rating,
                 startedDate = item.startedDate,
                 finishedDate = item.finishedDate,
+                totalPages = item.totalPages.toLong(),
                 summary = item.summary.trim(),
                 note = item.note.trim(),
                 coverPath = null,
-                bookCost = item.bookCost.trim().toLongOrNull(),
             )
 
             val selectedCoverUri = item.selectedCoverUri

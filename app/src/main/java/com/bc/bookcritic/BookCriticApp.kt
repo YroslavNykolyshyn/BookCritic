@@ -14,7 +14,6 @@ import com.bc.bookcritic.nav3.bottom_nav.BottomBarNavigation
 import com.bc.core.navigation.EntryProviderInstaller
 import com.bc.core.navigation.Home
 import com.bc.core.navigation.Library
-import com.bc.core.navigation.Stats
 import com.bc.core.navigation.INavigation
 
 @Composable
@@ -27,7 +26,6 @@ fun BookCriticApp(
     val showBottomBar = currentKey in setOf(
         Home,
         Library,
-        Stats,
     )
 
     Scaffold(

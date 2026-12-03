@@ -31,7 +31,6 @@ data class BookEntity(
     val summary: String? = null,
     val note: String? = null,
     val coverPath: String? = null,
-    val bookCost: Long? = null,
     val favorite: Boolean? = null,
     val totalPages: Long? = null,
     val currentPage: Long? = null,

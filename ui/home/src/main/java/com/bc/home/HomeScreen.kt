@@ -137,11 +137,13 @@ fun HomeScreen(
 
                         Spacer(modifier = Modifier.width(12.dp))
 
-                        Text(
-                            text = uiState.booksToRead.size.toString(),
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = colors.secondary,
-                        )
+                        if (uiState.booksToRead.isNotEmpty()) {
+                            Text(
+                                text = uiState.booksToRead.size.toString(),
+                                style = MaterialTheme.typography.bodyLarge,
+                                color = colors.secondary,
+                            )
+                        }
                     }
 
                     if (uiState.booksToRead.isNotEmpty()) {
@@ -178,8 +180,8 @@ fun HomeScreen(
                             onAction(HomeUIAction.OnAddBookToRead)
                         },
                         icon = Icons.AutoMirrored.Default.MenuBook,
-                        label = "Add a future book",
-                        description = "Track your reading journey",
+                        label = "Add a future book.",
+                        description = "Find your next chapter.",
                         buttonText = "Add book to read"
                     )
                 }

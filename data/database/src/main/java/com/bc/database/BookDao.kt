@@ -4,26 +4,18 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.Transaction
 import androidx.room.Update
+import com.bc.database.genre.BookGenreEntity
 import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface BookDao {
-
-    @Query("SELECT * FROM book ORDER BY title COLLATE NOCASE ASC")
-    fun observeBooks(): Flow<List<BookWithGenre>>
-
-    @Query("SELECT * FROM book WHERE id = :id")
-    fun observeBookById(id: String): Flow<BookWithGenre?>
-
     @Query("SELECT * FROM book WHERE id = :id")
     suspend fun getBookById(id: String): BookWithGenre?
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertBook(bookEntity: BookEntity)
-
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insertBooks(bookEntities: List<BookEntity>)
 
     @Update
     suspend fun updateBook(bookEntity: BookEntity)
@@ -33,15 +25,6 @@ interface BookDao {
 
     @Query("DELETE FROM book")
     suspend fun deleteAllBooks()
-
-    @Query(
-        """
-        SELECT * FROM book
-        WHERE title LIKE '%' || :query || '%'
-        ORDER BY title COLLATE NOCASE ASC
-    """
-    )
-    fun searchBooks(query: String): Flow<List<BookEntity>>
 
     @Query("SELECT COUNT(*) FROM book WHERE status = :status")
     fun observeBookCount(status: String): Flow<Int>
@@ -55,4 +38,23 @@ interface BookDao {
 
     @Query("SELECT * FROM book WHERE status = :status")
     fun observeBooksByStatus(status: String): Flow<List<BookWithGenre>>
+
+    @Query("SELECT * FROM book_genres WHERE id = :id LIMIT 1")
+    suspend fun getGenreById(id: String): BookGenreEntity?
+
+    @Query("SELECT * FROM book_genres WHERE name = :name COLLATE NOCASE LIMIT 1")
+    suspend fun getGenreByName(name: String): BookGenreEntity?
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertGenre(genre: BookGenreEntity)
+
+    @Transaction
+    suspend fun insertBookEnsuringGenre(book: BookEntity, genre: BookGenreEntity?) {
+        val genreId = genre?.let { g ->
+            getGenreById(g.id)?.id              // already there
+                ?: getGenreByName(g.name)?.id   // same name under another id: reuse that row
+                ?: run { insertGenre(g); g.id } // genuinely new
+        }
+        insertBook(book.copy(genreId = genreId))
+    }
 }

@@ -58,7 +58,7 @@ class BookRepository @Inject constructor(
                 coverPath = savedCoverPath ?: oldCoverPath,
             )
 
-            dao.insertBook(bookToSave.toEntity())
+            dao.insertBookEnsuringGenre(bookToSave.toEntity(), bookToSave.genre?.toEntity())
 
             if (savedCoverPath != null && oldCoverPath != null) {
                 runCatching {

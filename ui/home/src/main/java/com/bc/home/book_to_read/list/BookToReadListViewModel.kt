@@ -157,6 +157,7 @@ class BookToReadListViewModel @Inject constructor(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
+                Log.d("pickBook", "pickBook: ${e.message}, ${e.cause}")
                 updateRecommendation {
                     copy(
                         isSaving = false,

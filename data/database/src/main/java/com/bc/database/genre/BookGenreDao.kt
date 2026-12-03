@@ -19,9 +19,6 @@ interface BookGenreDao {
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertGenre(genre: BookGenreEntity)
 
-    @Query("SELECT * FROM book_genres WHERE id = :id LIMIT 1")
-    suspend fun getGenre(id: String): BookGenreEntity?
-
     @Delete
     suspend fun deleteGenre(genre: BookGenreEntity)
 }
