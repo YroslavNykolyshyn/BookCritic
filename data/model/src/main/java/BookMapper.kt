@@ -3,11 +3,14 @@ import com.bc.database.BookWithGenre
 import com.bc.database.genre.BookGenreEntity
 import com.bc.model.repository.BookData
 import com.bc.model.repository.BookGenre
+import com.bc.model.repository.BookGenres
+import com.bc.model.repository.BookGenres.searchTerm
 import com.bc.model.repository.ReadingStatus
+import com.bc.model.repository.RecommendedBook
 
 fun BookWithGenre.toDomain() = book.toDomain(genre = genre?.toDomain())
 
-fun BookEntity.toDomain(genre: BookGenre?)   = BookData(
+fun BookEntity.toDomain(genre: BookGenre?) = BookData(
     id = id,
     title = title,
     author = author,
@@ -52,3 +55,22 @@ fun BookGenre.toEntity() = BookGenreEntity(
     id = id,
     name = name,
 )
+
+fun RecommendedBook.toBookData(
+    status: ReadingStatus,
+    selectedGenres: List<BookGenre>,
+) = BookData(
+    id = id,
+    title = title,
+    author = author,
+    genre = pickGenre(selectedGenres),
+    status = status,
+    coverPath = null,
+    totalPages = pageCount,
+)
+
+private fun RecommendedBook.pickGenre(selected: List<BookGenre>): BookGenre? {
+    val specificFirst = selected.sortedBy { it.id == BookGenres.FICTION }
+    return specificFirst.firstOrNull { g -> genres.any { it.contains(g.searchTerm, ignoreCase = true) } }
+        ?: specificFirst.firstOrNull()
+}

@@ -3,7 +3,6 @@ package com.bc.home
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -14,7 +13,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -23,15 +21,16 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.automirrored.outlined.MenuBook
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.AutoStories
 import androidx.compose.material.icons.filled.Book
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberSliderState
@@ -40,8 +39,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
@@ -53,8 +50,10 @@ import coil3.compose.AsyncImage
 import com.bc.core.theme.AppTheme
 import com.bc.core.theme.AppTheme.colors
 import com.bc.core.theme.DMSerifDisplay
+import com.bc.core.widgets.AppActionButton
 import com.bc.core.widgets.AppAddBookCard
 import com.bc.core.widgets.AppCircularLoadingIndicator
+import com.bc.core.widgets.ButtonStyle
 import com.bc.core.widgets.SwipeItemType
 import com.bc.core.widgets.SwipeableBookItem
 import com.bc.core.widgets.displayName
@@ -103,8 +102,10 @@ fun HomeScreen(
                         onClick = {
                             onAction(HomeUIAction.OnAddBookInProgress)
                         },
-                        label = "Add a book in progress",
-                        description = "Track your reading journey"
+                        icon = Icons.Default.AutoStories,
+                        label = "Your next chapter starts here.",
+                        description = "Add what you’re reading now.",
+                        buttonText = "Add your first book"
                     )
                 } else {
                     BookInProgressItem(
@@ -176,8 +177,10 @@ fun HomeScreen(
                         onClick = {
                             onAction(HomeUIAction.OnAddBookToRead)
                         },
+                        icon = Icons.AutoMirrored.Default.MenuBook,
                         label = "Add a future book",
                         description = "Track your reading journey",
+                        buttonText = "Add book to read"
                     )
                 }
             } else {
@@ -203,14 +206,14 @@ fun HomeScreen(
                 }
 
                 item {
-                    ReadingActionButton(
+                    AppActionButton(
                         modifier = Modifier.fillMaxWidth(),
                         text = "Add a future book",
                         icon = Icons.Default.Add,
                         onClick = {
                             onAction(HomeUIAction.OnAddBookToRead)
                         },
-                        primary = true,
+                        style = ButtonStyle.White,
                     )
                 }
             }
@@ -380,12 +383,12 @@ private fun BookInProgressItem(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.Center,
         ) {
-            ReadingActionButton(
+            AppActionButton(
                 text = stringResource(R.string.finish_book),
                 icon = Icons.Default.Check,
                 onClick = { onFinishBook() },
                 modifier = Modifier.weight(1f),
-                primary = false,
+                style = ButtonStyle.Surface,
             )
         }
     }
@@ -424,7 +427,7 @@ fun BookToReadUIItem(
                 style = MaterialTheme.typography.titleMedium,
                 color = colors.textPrimary,
                 fontWeight = FontWeight.SemiBold,
-                maxLines = 1,
+                maxLines = 2,
                 overflow = TextOverflow.Clip,
             )
 
@@ -459,66 +462,6 @@ fun BookToReadUIItem(
 }
 
 @Composable
-fun ReadingActionButton(
-    text: String,
-    icon: ImageVector,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    primary: Boolean,
-) {
-    val backgroundColor = if (primary) {
-        Color.Transparent
-    } else {
-        colors.surface
-    }
-
-    val border = if (primary) {
-        BorderStroke(
-            width = 1.dp,
-            color = colors.primary,
-        )
-    } else {
-        null
-    }
-
-    Surface(
-        onClick = onClick,
-        modifier = modifier.heightIn(min = 64.dp),
-        shape = RoundedCornerShape(24.dp),
-        border = border,
-        color = backgroundColor,
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(
-                    horizontal = 12.dp,
-                    vertical = 16.dp,
-                ),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.Center,
-        ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                tint = colors.primary,
-            )
-
-            Spacer(Modifier.width(8.dp))
-
-            Text(
-                text = text,
-                color = colors.primary,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
-                maxLines = 1,
-            )
-        }
-    }
-}
-
-
-@Composable
 private fun BookCover(
     book: BookData,
     modifier: Modifier = Modifier,
@@ -538,20 +481,20 @@ fun ReadingActionButtonPreview() {
     Row(
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        ReadingActionButton(
+        AppActionButton(
             text = stringResource(R.string.update_progress),
             icon = Icons.AutoMirrored.Outlined.MenuBook,
             onClick = { },
             modifier = Modifier.weight(1f),
-            primary = true,
+            style = ButtonStyle.Primary,
         )
 
-        ReadingActionButton(
+        AppActionButton(
             text = stringResource(R.string.finish_book),
             icon = Icons.Default.Check,
             onClick = { },
             modifier = Modifier.weight(1f),
-            primary = false,
+            style = ButtonStyle.Primary,
         )
 
     }
