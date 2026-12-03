@@ -12,7 +12,6 @@ data class BookData(
     val summary: String? = null,
     val note: String? = null,
     val coverPath: String? = null,
-    val bookCost: Long? = null,
     val isFavorite: Boolean = false,
     val totalPages: Long? = null,
     val currentPage: Long? = null,

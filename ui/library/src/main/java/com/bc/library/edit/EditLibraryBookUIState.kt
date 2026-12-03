@@ -15,10 +15,10 @@ data class EditLibraryBookItem(
     val rating: Float = 0f,
     val startedDate: Long? = null,
     val finishedDate: Long? = null,
+    val totalPages: String = "",
     val summary: String = "",
     val note: String = "",
     val selectedCoverUri: String? = null,
-    val bookCost: String = "",
     val bookCover: String? = null,
     val isFavorite: Boolean = false,
 )

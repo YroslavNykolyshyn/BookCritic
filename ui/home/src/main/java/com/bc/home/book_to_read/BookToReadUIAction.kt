@@ -11,7 +11,7 @@ sealed interface BookToReadUIAction {
 
     data class OnTitleChanged(val value: String) : BookToReadUIAction
     data class OnAuthorChanged(val value: String) : BookToReadUIAction
-    data class OnPageChanged(val value: Int) : BookToReadUIAction
+    data class OnPageChanged(val value: String) : BookToReadUIAction
     data class OnGenreSelected(val value: BookGenre?) : BookToReadUIAction
     data class OnAddCustomGenre(val value: String) : BookToReadUIAction
 }

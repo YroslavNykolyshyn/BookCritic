@@ -32,6 +32,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
+import com.bc.core.R
 import com.bc.core.theme.AppTheme
 import com.bc.core.theme.AppTheme.colors
 import com.bc.model.repository.BookGenre
@@ -45,6 +46,7 @@ fun BookContentLayout(
     rating: Float,
     startedDate: Long?,
     finishedDate: Long?,
+    totalPages: String,
     summary: String,
     note: String,
     genres: List<BookGenre>,
@@ -54,6 +56,7 @@ fun BookContentLayout(
     onRatingChanged: (Float) -> Unit,
     onStartedDateChanged: (Long?) -> Unit,
     onFinishedDateChanged: (Long?) -> Unit,
+    onTotalPagesChanged: (String) -> Unit,
     onSummaryChanged: (String) -> Unit,
     onNoteChanged: (String) -> Unit,
     onCoverChange: () -> Unit,
@@ -236,6 +239,16 @@ fun BookContentLayout(
                     enabled = isEditable,
                 )
             }
+
+            // Page Count
+            AppNumberInput(
+                label = stringResource(R.string.book_page_count_label),
+                value = totalPages,
+                placeholder = stringResource(R.string.book_page_count_placeholder),
+                onAction = {
+                    onTotalPagesChanged(it)
+                }
+            )
 
             // Summary
             if (isEditable || summary.isNotBlank()) {

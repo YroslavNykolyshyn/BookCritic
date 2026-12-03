@@ -17,6 +17,7 @@ sealed interface AddBookUIAction {
     data class OnRatingChanged(val value: Float) : AddBookUIAction
     data class OnStartedDateChanged(val value: Long?) : AddBookUIAction
     data class OnFinishedDateChanged(val value: Long?) : AddBookUIAction
+    data class OnTotalPagesChanged(val value: String) : AddBookUIAction
     data class OnSummaryChanged(val value: String) : AddBookUIAction
     data class OnNoteChanged(val value: String) : AddBookUIAction
     data class OnGenreChanged(val genre: BookGenre?) : AddBookUIAction

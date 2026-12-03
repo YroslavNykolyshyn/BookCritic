@@ -12,7 +12,7 @@ data class BookToReadItem(
     val coverPath: String? = "",
     val name: String = "",
     val author: String = "",
-    val totalPages: Int = 0,
+    val totalPages: String = "",
     val bookStatus: ReadingStatus = ReadingStatus.TO_READ,
     val selectedCoverUri: String? = null,
     val genre: BookGenre? = null,

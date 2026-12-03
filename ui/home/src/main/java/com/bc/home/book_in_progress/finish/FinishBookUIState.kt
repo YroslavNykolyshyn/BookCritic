@@ -11,4 +11,5 @@ data class FinishBookUIState(
     val summary: String = "",
     val note: String = "",
     val genre: BookGenre? = null,
+    val totalPages: String = "",
 )

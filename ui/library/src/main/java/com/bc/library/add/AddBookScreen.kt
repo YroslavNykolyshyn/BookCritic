@@ -118,6 +118,7 @@ fun AddBookScreen(
             rating = state.bookItem.rating,
             startedDate = state.bookItem.startedDate,
             finishedDate = state.bookItem.finishedDate,
+            totalPages = state.bookItem.totalPages,
             summary = state.bookItem.summary,
             note = state.bookItem.note,
             onTitleChanged = { onAction(AddBookUIAction.OnTitleChanged(it)) },
@@ -125,6 +126,7 @@ fun AddBookScreen(
             onRatingChanged = { onAction(AddBookUIAction.OnRatingChanged(it)) },
             onStartedDateChanged = { onAction(AddBookUIAction.OnStartedDateChanged(it)) },
             onFinishedDateChanged = { onAction(AddBookUIAction.OnFinishedDateChanged(it)) },
+            onTotalPagesChanged = { onAction(AddBookUIAction.OnTotalPagesChanged(it))},
             onSummaryChanged = { onAction(AddBookUIAction.OnSummaryChanged(it)) },
             onNoteChanged = { onAction(AddBookUIAction.OnNoteChanged(it)) },
             onCoverChange = {

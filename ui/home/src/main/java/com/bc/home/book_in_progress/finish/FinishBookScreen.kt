@@ -48,6 +48,7 @@ fun FinishBookScreen(
             rating = state.rating,
             startedDate = state.book?.startedDate,
             finishedDate = System.currentTimeMillis(),
+            totalPages = state.totalPages,
             summary = state.summary,
             note = state.note,
             onTitleChanged = {
@@ -62,6 +63,9 @@ fun FinishBookScreen(
             },
             onFinishedDateChanged = {
                 // No action needed
+            },
+            onTotalPagesChanged = {
+                onAction(FinishBookUIAction.OnTotalPagesChanged(it))
             },
             onSummaryChanged = { onAction(FinishBookUIAction.OnSummaryChanged(it)) },
             onNoteChanged = { onAction(FinishBookUIAction.OnNoteChanged(it)) },

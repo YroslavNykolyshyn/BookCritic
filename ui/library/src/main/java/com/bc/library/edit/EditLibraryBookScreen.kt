@@ -128,6 +128,7 @@ fun EditLibraryBookScreen(
                 rating = state.bookItem.rating,
                 startedDate = state.bookItem.startedDate,
                 finishedDate = state.bookItem.finishedDate,
+                totalPages = state.bookItem.totalPages,
                 summary = state.bookItem.summary,
                 note = state.bookItem.note,
                 isPinned = state.bookItem.isFavorite,
@@ -136,6 +137,7 @@ fun EditLibraryBookScreen(
                 onRatingChanged = { onAction(EditLibraryBookUIAction.OnRatingChanged(it)) },
                 onStartedDateChanged = { onAction(EditLibraryBookUIAction.OnStartedDateChanged(it)) },
                 onFinishedDateChanged = { onAction(EditLibraryBookUIAction.OnFinishedDateChanged(it)) },
+                onTotalPagesChanged = { onAction(EditLibraryBookUIAction.OnTotalPagesChanged(it)) },
                 onSummaryChanged = { onAction(EditLibraryBookUIAction.OnSummaryChanged(it)) },
                 onNoteChanged = { onAction(EditLibraryBookUIAction.OnNoteChanged(it)) },
                 onCoverChange = {

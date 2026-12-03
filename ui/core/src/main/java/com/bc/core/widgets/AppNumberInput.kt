@@ -24,8 +24,8 @@ import com.bc.core.theme.AppTheme
 @Composable
 fun AppNumberInput(
     label: String,
-    value: Int,
-    onAction: (Int) -> Unit,
+    value: String,
+    onAction: (String) -> Unit,
     modifier: Modifier = Modifier,
     placeholder: String = "",
     height: Dp? = null,
@@ -45,10 +45,10 @@ fun AppNumberInput(
         )
 
         OutlinedTextField(
-            value = value.toString(),
+            value = value,
             onValueChange = { input ->
                 val filteredValue = input.filter { it.isDigit() }
-                onAction(filteredValue.toInt())
+                onAction(filteredValue)
             },
             modifier = Modifier
                 .fillMaxWidth()

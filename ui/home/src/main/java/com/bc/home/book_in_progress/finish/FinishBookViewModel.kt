@@ -58,6 +58,12 @@ class FinishBookViewModel @AssistedInject constructor(
                     copy(genre = action.genre)
                 }
             }
+
+            is FinishBookUIAction.OnTotalPagesChanged -> {
+                update {
+                    copy(totalPages = action.value)
+                }
+            }
         }
     }
 
@@ -79,6 +85,7 @@ class FinishBookViewModel @AssistedInject constructor(
                         rating = book?.rating ?: 0f,
                         summary = book?.summary.orEmpty(),
                         note = book?.note.orEmpty(),
+                        totalPages = book?.totalPages.toString(),
                         isLoading = false,
                     )
                 }

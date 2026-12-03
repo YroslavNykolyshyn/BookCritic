@@ -11,4 +11,5 @@ sealed interface FinishBookUIAction {
 
     data class OnGenreChanged(val genre: BookGenre?) : FinishBookUIAction
     data class OnCustomGenreAdded(val name: String) : FinishBookUIAction
+    data class OnTotalPagesChanged(val value: String) : FinishBookUIAction
 }

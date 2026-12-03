@@ -62,6 +62,7 @@ class EditLibraryBookViewModel @AssistedInject constructor(
                                 rating = book.rating ?: 0f,
                                 startedDate = book.startedDate,
                                 finishedDate = book.finishedDate,
+                                totalPages = book.totalPages.toString(),
                                 summary = book.summary ?: "",
                                 note = book.note ?: "",
                                 bookCover = book.coverPath,
@@ -139,6 +140,10 @@ class EditLibraryBookViewModel @AssistedInject constructor(
             is EditLibraryBookUIAction.OnGenreChanged -> updateBookItem {
                 copy(genre = action.genre)
             }
+
+            is EditLibraryBookUIAction.OnTotalPagesChanged -> updateBookItem {
+                copy(totalPages = totalPages)
+            }
         }
     }
 
@@ -169,10 +174,10 @@ class EditLibraryBookViewModel @AssistedInject constructor(
                 rating = item.rating,
                 startedDate = item.startedDate,
                 finishedDate = item.finishedDate,
+                totalPages = item.totalPages.toLong(),
                 summary = item.summary,
                 note = item.note,
                 coverPath = item.bookCover,
-                bookCost = item.bookCost.trim().toLongOrNull(),
                 isFavorite = item.isFavorite,
             )
 
@@ -202,11 +207,11 @@ class EditLibraryBookViewModel @AssistedInject constructor(
                 current.rating != (original.rating ?: 0f) ||
                 current.startedDate != original.startedDate ||
                 current.finishedDate != original.finishedDate ||
+                current.totalPages != (original.totalPages ?: "") ||
                 current.summary != (original.summary ?: "") ||
                 current.note != (original.note ?: "") ||
                 current.bookCover != original.coverPath ||
-                current.selectedCoverUri != null ||
-                current.bookCost.trim().toLongOrNull() != original.bookCost
+                current.selectedCoverUri != null
     }
 
     fun addCustomGenre(name: String) {
