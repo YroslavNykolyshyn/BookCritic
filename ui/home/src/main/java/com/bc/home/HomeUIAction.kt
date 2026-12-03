@@ -9,4 +9,7 @@ sealed interface HomeUIAction {
     data object OnAddBookToRead : HomeUIAction
     data object OnViewAllBooks : HomeUIAction
     data class OnDeleteBookToRead(val book: BookData) : HomeUIAction
+    data object OnPickFromShelf : HomeUIAction
+    data object OnDismissShelfPicker : HomeUIAction
+    data class OnStartBookFromShelf(val bookId: String) : HomeUIAction
 }

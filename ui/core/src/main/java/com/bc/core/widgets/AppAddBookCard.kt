@@ -39,8 +39,10 @@ fun AppAddBookCard(
     label: String,
     description: String,
     buttonText: String,
+    secondButtonText: String? = null,
     icon: ImageVector,
     onClick: () -> Unit,
+    secondOnClick: () -> Unit = { },
 ) {
     Column(
         modifier = modifier
@@ -123,6 +125,40 @@ fun AppAddBookCard(
                 ),
                 color = AppTheme.colors.background,
             )
+        }
+
+        if (!secondButtonText.isNullOrEmpty()) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(72.dp)
+                    .clip(RoundedCornerShape(20.dp))
+                    .background(AppTheme.colors.primary)
+                    .clickable(
+                        role = Role.Button,
+                        onClick = secondOnClick,
+                    )
+                    .padding(horizontal = 20.dp),
+                horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Add,
+                    contentDescription = null,
+                    tint = AppTheme.colors.background,
+                    modifier = Modifier.size(28.dp),
+                )
+
+                Spacer(modifier = Modifier.width(12.dp))
+
+                Text(
+                    text = secondButtonText,
+                    style = MaterialTheme.typography.titleMedium.copy(
+                        fontWeight = FontWeight.SemiBold,
+                    ),
+                    color = AppTheme.colors.background,
+                )
+            }
         }
     }
 }

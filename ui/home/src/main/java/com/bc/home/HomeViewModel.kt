@@ -1,5 +1,6 @@
 package com.bc.home
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.bc.core.navigation.AddBookInProgress
@@ -17,6 +18,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+import kotlin.coroutines.cancellation.CancellationException
 
 @HiltViewModel
 class HomeViewModel @Inject constructor(
@@ -55,6 +57,9 @@ class HomeViewModel @Inject constructor(
             is HomeUIAction.OnDeleteBookToRead -> {
                 deleteBook(action.book)
             }
+            HomeUIAction.OnPickFromShelf -> _uiState.update { it.copy(isShelfPickerVisible = true) }
+            HomeUIAction.OnDismissShelfPicker -> _uiState.update { it.copy(isShelfPickerVisible = false) }
+            is HomeUIAction.OnStartBookFromShelf -> startBookFromShelf(action.bookId)
         }
     }
 
@@ -106,6 +111,27 @@ class HomeViewModel @Inject constructor(
     private fun deleteBook(book: BookData) {
         viewModelScope.launch {
             bookRepository.deleteBook(book = book)
+        }
+    }
+
+    private fun startBookFromShelf(bookId: String) {
+        val state = _uiState.value
+        // Only one book can be in progress, and ignore double taps while saving.
+        if (state.bookInProgress != null || state.isStartingBook) return
+
+        viewModelScope.launch {
+            _uiState.update { it.copy(isStartingBook = true) }
+            try {
+                bookRepository.startReading(bookId)
+                _uiState.update { it.copy(isShelfPickerVisible = false, isStartingBook = false) }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.e("HomeViewModel", "Failed to start book $bookId", e)
+                _uiState.update {
+                    it.copy(isStartingBook = false, error = "Couldn't start this book. Please try again.")
+                }
+            }
         }
     }
 }
