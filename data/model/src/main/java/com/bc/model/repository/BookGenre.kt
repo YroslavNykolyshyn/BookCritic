@@ -18,8 +18,6 @@ object BookGenres {
     const val BIOGRAPHY = "biography"
     const val SELF_HELP = "self"
 
-    // ... rest
-
     // Order here = order in the dropdown
     val predefined = listOf(
         BookGenre(FICTION, "Fiction"),
@@ -39,32 +37,7 @@ object BookGenres {
     val ordered = listOf(
         FICTION, FANTASY, SCIENCE_FICTION,
     )
+
+    val BookGenre.searchTerm: String
+        get() = id.replace('_', ' ')
 }
-
-fun String.toBookGenre(): BookGenre? {
-    val s = lowercase()
-
-    val id = when {
-        "science fiction" in s || "sci-fi" in s ->
-            BookGenres.SCIENCE_FICTION
-        "fantasy" in s -> BookGenres.FANTASY
-        "mystery" in s || "detective" in s || "crime" in s ->
-            BookGenres.MYSTERY
-        "thriller" in s || "suspense" in s ->
-            BookGenres.THRILLER
-        "romance" in s -> BookGenres.ROMANCE
-        "horror" in s -> BookGenres.HORROR
-        "history" in s || "historical" in s ->
-            BookGenres.HISTORY
-        "biography" in s || "memoir" in s ->
-            BookGenres.BIOGRAPHY
-        "self-help" in s || "self help" in s ->
-            BookGenres.SELF_HELP
-        "fiction" in s -> BookGenres.FICTION
-        else -> return null
-    }
-
-    return BookGenres.predefined.firstOrNull { it.id == id }
-}
-
-fun List<String>.toBookGenre(): BookGenre? = firstNotNullOfOrNull { it.toBookGenre() }

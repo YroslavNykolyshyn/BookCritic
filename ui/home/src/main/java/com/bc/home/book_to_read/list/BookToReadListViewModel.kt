@@ -6,6 +6,9 @@ import androidx.lifecycle.viewModelScope
 import com.bc.core.navigation.AddBookToRead
 import com.bc.core.navigation.INavigation
 import com.bc.model.repository.BookData
+import com.bc.model.repository.BookGenre
+import com.bc.model.repository.BookGenres
+import com.bc.model.repository.BookGenres.searchTerm
 import com.bc.model.repository.IBookRepository
 import com.bc.model.repository.ReadingStatus
 import com.bc.model.repository.RecommendedBook
@@ -50,17 +53,28 @@ class BookToReadListViewModel @Inject constructor(
             is BookToReadListUIAction.OnDeleteBookToRead -> {
                 deleteBook(action.book)
             }
-
-            BookToReadListUIAction.OnAddGenre -> updateRecommendation { withPendingGenre() }
-            BookToReadListUIAction.OnDismissRecommendations -> closeRecommendations()
-            is BookToReadListUIAction.OnGenreInputChanged -> updateRecommendation { copy(genreInput = action.value) }
             is BookToReadListUIAction.OnRecommendedBookPicked -> pickBook(action.book)
-            is BookToReadListUIAction.OnRemoveGenre -> updateRecommendation {
-                copy(selectedGenres = selectedGenres - action.genre)
-            }
-
             BookToReadListUIAction.OnSearchRecommendations -> searchRecommendations()
             BookToReadListUIAction.OnAddRecommendationBook -> openRecommendations()
+            is BookToReadListUIAction.OnGenreToggled -> updateRecommendation { toggleGenre(action.genre) }
+            BookToReadListUIAction.OnAddCustomGenreClicked -> updateRecommendation {
+                copy(
+                    isAddingCustomGenre = true
+                )
+            }
+
+            is BookToReadListUIAction.OnCustomGenreInputChanged -> updateRecommendation {
+                copy(
+                    customGenreInput = action.value
+                )
+            }
+
+            BookToReadListUIAction.OnConfirmCustomGenre -> updateRecommendation { addCustomGenre() }
+            BookToReadListUIAction.OnCancelCustomGenre -> updateRecommendation {
+                copy(isAddingCustomGenre = false, customGenreInput = "")
+            }
+
+            BookToReadListUIAction.OnDismissRecommendations -> closeRecommendations()
         }
     }
 
@@ -83,9 +97,10 @@ class BookToReadListViewModel @Inject constructor(
     }
 
     private fun searchRecommendations() {
-        // Commit text the user typed but did not add yet, so "Find books" just works.
-        updateRecommendation { withPendingGenre() }
-        val genres = _uiState.value.recommendation.selectedGenres
+        updateRecommendation {
+            if (isAddingCustomGenre && customGenreInput.isNotBlank()) addCustomGenre() else this
+        }
+        val genres = _uiState.value.recommendation.selectedGenres.map { it.searchTerm }
         if (genres.isEmpty()) return
 
         searchJob?.cancel()
@@ -93,7 +108,13 @@ class BookToReadListViewModel @Inject constructor(
             updateRecommendation { copy(isLoading = true, error = null) }
             recommendationRepository.getRecommendations(genres)
                 .onSuccess { books ->
-                    updateRecommendation { copy(isLoading = false, hasSearched = true, books = books) }
+                    updateRecommendation {
+                        copy(
+                            isLoading = false,
+                            hasSearched = true,
+                            books = books
+                        )
+                    }
                     Log.d("Recs", "ui books=${books.size}")
                 }
                 .onFailure {
@@ -128,7 +149,7 @@ class BookToReadListViewModel @Inject constructor(
                 bookRepository.addRecommendedBook(
                     book = recommended.toBookData(
                         status = ReadingStatus.TO_READ,
-                        searchedGenres = state.selectedGenres,
+                        selectedGenres = state.selectedGenres,
                     ),
                     remoteCoverUrl = recommended.coverUrl,
                 )
@@ -137,19 +158,35 @@ class BookToReadListViewModel @Inject constructor(
                 throw e
             } catch (e: Exception) {
                 updateRecommendation {
-                    copy(isSaving = false, error = "Couldn't save the book. Please try again. Message: {${e.message}}")
+                    copy(
+                        isSaving = false,
+                        error = "Couldn't save the book. Please try again. Message: {${e.message}}"
+                    )
                 }
             }
         }
     }
 
-    private fun RecommendationUIState.withPendingGenre(): RecommendationUIState {
-        val genre = genreInput.trim().lowercase()
+    private fun RecommendationUIState.toggleGenre(genre: BookGenre): RecommendationUIState = when {
+        selectedGenres.any { it.id == genre.id } ->
+            copy(selectedGenres = selectedGenres.filterNot { it.id == genre.id })
+
+        selectedGenres.size >= MAX_GENRES -> this
+        else -> copy(selectedGenres = selectedGenres + genre)
+    }
+
+    private fun RecommendationUIState.addCustomGenre(): RecommendationUIState {
+        val label = customGenreInput.trim().replaceFirstChar { it.uppercase() }
+        val id = label.lowercase().replace(Regex("[^\\p{L}\\p{N}]+"), "_").trim('_')
+        val closed = copy(isAddingCustomGenre = false, customGenreInput = "")
+
+        if (id.isEmpty()) return closed
+        val genre = BookGenres.predefined.firstOrNull { it.id == id } ?: BookGenre(id, label)
+
         return when {
-            genre.isEmpty() -> copy(genreInput = "")
-            genre in selectedGenres -> copy(genreInput = "")
-            selectedGenres.size >= MAX_GENRES -> this
-            else -> copy(selectedGenres = selectedGenres + genre, genreInput = "")
+            closed.selectedGenres.any { it.id == genre.id } -> closed
+            closed.selectedGenres.size >= MAX_GENRES -> closed
+            else -> closed.copy(selectedGenres = closed.selectedGenres + genre)
         }
     }
 

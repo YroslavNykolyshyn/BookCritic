@@ -22,7 +22,7 @@ class RecommendationRepository @Inject constructor(
                 .mapNotNull { it.toRecommendedBook() }
                 .distinctBy { it.id }
                 .sortedByDescending { it.pageCount > 0 }
-                .take(20)
+                .take(10)
             Result.success(books)
         } catch (e: CancellationException) {
             throw e

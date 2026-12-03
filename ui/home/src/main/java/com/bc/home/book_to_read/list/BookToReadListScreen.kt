@@ -1,6 +1,7 @@
 package com.bc.home.book_to_read.list
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -17,41 +18,53 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.InputChip
-import androidx.compose.material3.InputChipDefaults
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.bc.core.theme.AppTheme
 import com.bc.core.theme.DMSerifDisplay
+import com.bc.core.widgets.AppActionButton
 import com.bc.core.widgets.AppTopBar
+import com.bc.core.widgets.ButtonStyle
 import com.bc.core.widgets.SwipeItemType
 import com.bc.core.widgets.SwipeableBookItem
 import com.bc.home.BookToReadUIItem
-import com.bc.home.ReadingActionButton
+import com.bc.model.repository.BookGenres
 import com.bc.model.repository.RecommendedBook
 
 @Composable
@@ -93,34 +106,34 @@ fun BookToReadListScreen(
             item {
                 Spacer(modifier = Modifier.height(4.dp))
 
-                ReadingActionButton(
+                Row(
                     modifier = Modifier.fillMaxWidth(),
-                    text = "Add a future book",
-                    icon = Icons.Default.Add,
-                    onClick = {
-                        onAction(BookToReadListUIAction.OnAddBookToRead)
-                    },
-                    primary = true,
-                )
-            }
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    AppActionButton(
+                        modifier = Modifier.weight(1f),
+                        text = "Add a book",
+                        icon = Icons.Default.Add,
+                        onClick = {
+                            onAction(BookToReadListUIAction.OnAddBookToRead)
+                        },
+                        style = ButtonStyle.White,
+                    )
 
-            item {
-                Spacer(modifier = Modifier.height(4.dp))
-
-                ReadingActionButton(
-                    modifier = Modifier.fillMaxWidth(),
-                    text = "Add a recommendation future book",
-                    icon = Icons.Default.Add,
-                    onClick = {
-                        onAction(BookToReadListUIAction.OnAddRecommendationBook)
-                    },
-                    primary = true,
-                )
+                    AppActionButton(
+                        modifier = Modifier.weight(1f),
+                        text = "Find next read",
+                        onClick = {
+                            onAction(BookToReadListUIAction.OnAddRecommendationBook)
+                        },
+                        style = ButtonStyle.Primary,
+                    )
+                }
             }
 
             item {
                 if (state.recommendation.isVisible) {
-                    RecommendationSheet(state = state.recommendation, onAction = onAction)
+                    RecommendationSheet(state = state, onAction = onAction)
                 }
             }
         }
@@ -130,101 +143,200 @@ fun BookToReadListScreen(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun RecommendationSheet(
-    state: RecommendationUIState,
+    state: BookToReadListUiState,
     onAction: (BookToReadListUIAction) -> Unit,
 ) {
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    val canAddMore = state.selectedGenres.size < MAX_GENRES
+    val sheetState = rememberBottomSheetState(
+        initialValue = SheetValue.Hidden,
+        enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
+    )
+    val bookToReadState = state.recommendation
+    val canAddMore = bookToReadState.selectedGenres.size < MAX_GENRES
+    val predefinedIds = remember { BookGenres.predefined.map { it.id }.toSet() }
+    val customSelected = bookToReadState.selectedGenres.filter { it.id !in predefinedIds }
+    val error = bookToReadState.error
 
     ModalBottomSheet(
         onDismissRequest = { onAction(BookToReadListUIAction.OnDismissRecommendations) },
         sheetState = sheetState,
+        containerColor = AppTheme.colors.surface,
     ) {
-        Column(
+        LazyColumn(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp)
                 .imePadding(),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text(
-                text = "What do you feel like reading?",
-                style = MaterialTheme.typography.headlineSmall.copy(fontFamily = DMSerifDisplay),
-            )
-
-            OutlinedTextField(
-                value = state.genreInput,
-                onValueChange = { onAction(BookToReadListUIAction.OnGenreInputChanged(it)) },
-                modifier = Modifier.fillMaxWidth(),
-                enabled = canAddMore,
-                singleLine = true,
-                label = { Text("Genre") },
-                supportingText = {
-                    Text(
-                        if (canAddMore) "Add up to $MAX_GENRES genres, e.g. fantasy"
-                        else "Maximum of $MAX_GENRES genres reached"
-                    )
-                },
-                trailingIcon = {
-                    IconButton(
-                        onClick = { onAction(BookToReadListUIAction.OnAddGenre) },
-                        enabled = canAddMore && state.genreInput.isNotBlank(),
-                    ) { Icon(Icons.Default.Add, contentDescription = "Add genre") }
-                },
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-                keyboardActions = KeyboardActions(onDone = { onAction(BookToReadListUIAction.OnAddGenre) }),
-            )
-
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                state.selectedGenres.forEach { genre ->
-                    InputChip(
-                        selected = true,
-                        onClick = { onAction(BookToReadListUIAction.OnRemoveGenre(genre)) },
-                        label = { Text(genre) },
-                        trailingIcon = {
-                            Icon(
-                                Icons.Default.Close,
-                                contentDescription = "Remove $genre",
-                                modifier = Modifier.size(InputChipDefaults.IconSize),
-                            )
-                        },
-                    )
-                }
+            item {
+                Text(
+                    text = "What do you feel like reading?",
+                    style = MaterialTheme.typography.headlineSmall.copy(fontFamily = DMSerifDisplay),
+                )
+            }
+            item {
+                Text(
+                    text = "Pick up to $MAX_GENRES genres · ${bookToReadState.selectedGenres.size}/$MAX_GENRES",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
 
-            Button(
-                onClick = { onAction(BookToReadListUIAction.OnSearchRecommendations) },
-                modifier = Modifier.fillMaxWidth(),
-                enabled = !state.isLoading && (state.selectedGenres.isNotEmpty() || state.genreInput.isNotBlank()),
-            ) { Text("Find books") }
-
-            when {
-                state.isLoading -> Box(
-                    Modifier
-                        .fillMaxWidth()
-                        .padding(24.dp), Alignment.Center
-                ) {
-                    CircularProgressIndicator()
-                }
-
-                state.error != null -> Text(state.error, color = MaterialTheme.colorScheme.error)
-                state.hasSearched && state.books.isEmpty() -> Text(
-                    "No books found. Try different or broader genres."
-                )
-
-                else -> LazyColumn(
-                    modifier = Modifier.weight(1f, fill = false),
+            item {
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
-                    contentPadding = PaddingValues(bottom = 24.dp),
                 ) {
-                    items(state.books, key = { it.id }) { book ->
-                        RecommendedBookRow(
-                            book = book,
-                            onClick = { onAction(BookToReadListUIAction.OnRecommendedBookPicked(book)) },
+                    (BookGenres.predefined + customSelected).forEach { genre ->
+                        val selected = bookToReadState.selectedGenres.any { it.id == genre.id }
+                        GenreTile(
+                            label = genre.name,
+                            selected = selected,
+                            enabled = selected || canAddMore,
+                            onClick = { onAction(BookToReadListUIAction.OnGenreToggled(genre)) },
+                        )
+                    }
+                    if (!bookToReadState.isAddingCustomGenre) {
+                        GenreTile(
+                            label = "Add new genre",
+                            selected = false,
+                            enabled = canAddMore,
+                            outlined = true,
+                            leadingIcon = Icons.Default.Add,
+                            onClick = { onAction(BookToReadListUIAction.OnAddCustomGenreClicked) },
                         )
                     }
                 }
             }
+
+            if (bookToReadState.isAddingCustomGenre) {
+                item {
+                    CustomGenreField(
+                        value = bookToReadState.customGenreInput,
+                        onValueChange = { onAction(BookToReadListUIAction.OnCustomGenreInputChanged(it)) },
+                        onConfirm = { onAction(BookToReadListUIAction.OnConfirmCustomGenre) },
+                        onCancel = { onAction(BookToReadListUIAction.OnCancelCustomGenre) },
+                    )
+                }
+            }
+
+            item {
+                Button(
+                    onClick = { onAction(BookToReadListUIAction.OnSearchRecommendations) },
+                    modifier = Modifier.fillMaxWidth(),
+                    enabled = !bookToReadState.isLoading && !bookToReadState.isSaving &&
+                            (bookToReadState.selectedGenres.isNotEmpty() || bookToReadState.customGenreInput.isNotBlank()),
+                ) { Text("Find books") }
+            }
+
+            if (bookToReadState.isSaving) item { LinearProgressIndicator(Modifier.fillMaxWidth()) }
+
+            when {
+                bookToReadState.isLoading -> item {
+                    Box(Modifier
+                        .fillMaxWidth()
+                        .padding(24.dp), Alignment.Center) {
+                        CircularProgressIndicator()
+                    }
+                }
+                error != null -> item { Text(error, color = MaterialTheme.colorScheme.error) }
+                bookToReadState.hasSearched && state.books.isEmpty() -> item {
+                    Text("No books found. Try different or broader genres.")
+                }
+                else -> items(state.recommendation.books, key = { it.id }) { book ->
+                    RecommendedBookRow(
+                        book = book,
+                        onClick = { onAction(BookToReadListUIAction.OnRecommendedBookPicked(book)) },
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun GenreTile(
+    label: String,
+    selected: Boolean,
+    enabled: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    outlined: Boolean = false,
+    leadingIcon: ImageVector? = null,
+) {
+    val colors = MaterialTheme.colorScheme
+    val shape = RoundedCornerShape(12.dp)
+    val background = when {
+        selected -> AppTheme.colors.primary
+        else -> Color.Transparent
+    }
+    val textColor = when {
+        selected -> Color.White
+        else -> AppTheme.colors.primary
+    }
+    val borderColor = when {
+        selected -> Color.Transparent
+        outlined -> colors.outline
+        else -> AppTheme.colors.primary
+    }
+
+    Row(
+        modifier = modifier
+            .alpha(if (enabled) 1f else 0.4f)
+            .clip(shape)
+            .background(background)
+            .border(1.dp, borderColor, shape)
+            .selectable(
+                selected = selected,
+                enabled = enabled,
+                role = Role.Checkbox,
+                onClick = onClick
+            )
+            .padding(horizontal = 14.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        when {
+            selected -> Icon(Icons.Default.Check, contentDescription = null, modifier = Modifier.size(16.dp), tint = Color.White)
+            leadingIcon != null -> Icon(leadingIcon, contentDescription = null, modifier = Modifier.size(16.dp))
+        }
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelLarge,
+            color = textColor,
+        )
+    }
+}
+
+@Composable
+private fun CustomGenreField(
+    value: String,
+    onValueChange: (String) -> Unit,
+    onConfirm: () -> Unit,
+    onCancel: () -> Unit,
+) {
+    val focusRequester = remember { FocusRequester() }
+    LaunchedEffect(Unit) { focusRequester.requestFocus() }
+
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        OutlinedTextField(
+            value = value,
+            onValueChange = onValueChange,
+            modifier = Modifier
+                .weight(1f)
+                .focusRequester(focusRequester),
+            singleLine = true,
+            label = { Text("Your genre") },
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+            keyboardActions = KeyboardActions(onDone = { onConfirm() }),
+            trailingIcon = {
+                IconButton(onClick = onConfirm, enabled = value.isNotBlank()) {
+                    Icon(Icons.Default.Check, contentDescription = "Add genre")
+                }
+            },
+        )
+        IconButton(onClick = onCancel) {
+            Icon(Icons.Default.Close, contentDescription = "Cancel")
         }
     }
 }
