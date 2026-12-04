@@ -100,6 +100,7 @@ class BookToReadListViewModel @Inject constructor(
             BookToReadListUIAction.OnDismissRecommendations -> closeRecommendations()
             BookToReadListUIAction.OnDismissOfflineDialog ->
                 _uiState.update { it.copy(isOfflineDialogVisible = false) }
+
         }
     }
 

@@ -95,6 +95,17 @@ class BookRepository @Inject constructor(
         }
     }
 
+    override suspend fun deleteBookById(bookId: String) {
+        val coverPath = dao.getCoverPath(bookId)
+
+        dao.deleteBook(bookId)
+
+        coverPath?.let { path ->
+            runCatching { coverStorage.delete(path) }
+                .onFailure { Log.e(TAG, "Failed to delete cover for book $bookId", it) }
+        }
+    }
+
     override suspend fun updateBook(book: BookData) {
         dao.updateBook(book.toEntity())
     }
@@ -153,6 +164,13 @@ class BookRepository @Inject constructor(
             id = bookId,
             status = ReadingStatus.READING.value,
             startedDate = System.currentTimeMillis(),
+        )
+    }
+
+    override suspend fun moveToShelf(bookId: String) {
+        dao.moveToShelf(
+            id = bookId,
+            status = ReadingStatus.TO_READ.value
         )
     }
 

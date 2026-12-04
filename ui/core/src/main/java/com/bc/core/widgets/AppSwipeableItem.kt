@@ -1,6 +1,7 @@
 package com.bc.core.widgets
 
-import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
@@ -14,12 +15,14 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.MoveDown
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -32,31 +35,36 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import com.bc.core.theme.AppTheme.colors
+import kotlin.math.roundToInt
 
 enum class SwipeItemType {
     Favorite,
     Delete,
+    Move
 }
 @Composable
 fun SwipeableBookItem(
     modifier: Modifier = Modifier,
     bookId: String,
     isFavorite: Boolean = false,
-    type: SwipeItemType,
-    onAction: () -> Unit,
+    startAction: SwipeItemType? = null,
+    endAction: SwipeItemType? = null,
+    onStartAction: () -> Unit = {},
+    onEndAction: () -> Unit = {},
     content: @Composable (Modifier) -> Unit,
 ) {
     val actionWidth = 80.dp
-    val density = LocalDensity.current
-    val actionWidthPx = with(density) { actionWidth.toPx() }
+    val actionWidthPx = with(LocalDensity.current) { actionWidth.toPx() }
 
-    var dragOffset by remember(bookId) {
-        mutableFloatStateOf(0f)
-    }
+    val minOffset = if (endAction != null) -actionWidthPx else 0f
+    val maxOffset = if (startAction != null) actionWidthPx else 0f
 
-    val animatedOffset by animateDpAsState(
-        targetValue = with(density) { dragOffset.toDp() },
-        animationSpec = spring(),
+    var dragOffset by remember(bookId) { mutableFloatStateOf(0f) }
+    var isDragging by remember { mutableStateOf(false) }
+
+    val animatedOffset by animateFloatAsState(
+        targetValue = dragOffset,
+        animationSpec = if (isDragging) snap() else spring(),
         label = "bookSwipeOffset",
     )
 
@@ -66,16 +74,30 @@ fun SwipeableBookItem(
             .clip(RoundedCornerShape(16.dp)),
     ) {
         Box(modifier = Modifier.matchParentSize()) {
-            if (dragOffset > 0f) {
+            if (startAction != null && animatedOffset > 0.5f) {
                 SwipeActionButton(
-                    type = type,
+                    type = startAction,
                     isFavorite = isFavorite,
                     modifier = Modifier
                         .align(Alignment.CenterStart)
                         .width(actionWidth)
                         .fillMaxHeight(),
                     onClick = {
-                        onAction()
+                        onStartAction()
+                        dragOffset = 0f
+                    },
+                )
+            }
+            if (endAction != null && animatedOffset < -0.5f) {
+                SwipeActionButton(
+                    type = endAction,
+                    isFavorite = isFavorite,
+                    modifier = Modifier
+                        .align(Alignment.CenterEnd)
+                        .width(actionWidth)
+                        .fillMaxHeight(),
+                    onClick = {
+                        onEndAction()
                         dragOffset = 0f
                     },
                 )
@@ -86,28 +108,24 @@ fun SwipeableBookItem(
             Modifier
                 .fillMaxWidth()
                 .zIndex(1f)
-                .offset {
-                    IntOffset(
-                        x = animatedOffset.roundToPx(),
-                        y = 0,
-                    )
-                }
-                .pointerInput(bookId, actionWidthPx) {
+                .offset { IntOffset(x = animatedOffset.roundToInt(), y = 0) }
+                .pointerInput(bookId, minOffset, maxOffset) {
                     detectHorizontalDragGestures(
+                        onDragStart = { isDragging = true },
                         onHorizontalDrag = { change, dragAmount ->
-                            dragOffset = (dragOffset + dragAmount)
-                                .coerceIn(0f, actionWidthPx)
-
+                            dragOffset = (dragOffset + dragAmount).coerceIn(minOffset, maxOffset)
                             change.consume()
                         },
                         onDragEnd = {
-                            dragOffset = if (dragOffset > actionWidthPx / 2) {
-                                actionWidthPx
-                            } else {
-                                0f
+                            isDragging = false
+                            dragOffset = when {
+                                dragOffset > actionWidthPx / 2 -> maxOffset    // snap open to the start action
+                                dragOffset < -actionWidthPx / 2 -> minOffset   // snap open to the end action
+                                else -> 0f                                     // snap closed
                             }
                         },
                         onDragCancel = {
+                            isDragging = false
                             dragOffset = 0f
                         },
                     )
@@ -130,6 +148,7 @@ private fun SwipeActionButton(
         }
 
         SwipeItemType.Delete -> Icons.Default.Delete
+        SwipeItemType.Move -> Icons.Default.MoveDown
     }
 
     val contentColor = when (type) {
@@ -139,6 +158,7 @@ private fun SwipeActionButton(
         }
 
         SwipeItemType.Delete -> Color.White
+        SwipeItemType.Move -> Color.White
     }
 
     val backgroundColor = when (type) {
@@ -148,6 +168,7 @@ private fun SwipeActionButton(
         }
 
         SwipeItemType.Delete -> Color(0xFFBA1A1A)
+        SwipeItemType.Move -> colors.primary
     }
 
     val contentDescription = when (type) {
@@ -156,6 +177,7 @@ private fun SwipeActionButton(
         }
 
         SwipeItemType.Delete -> "Delete book"
+        SwipeItemType.Move -> "Move book to shelf"
     }
 
     Surface(

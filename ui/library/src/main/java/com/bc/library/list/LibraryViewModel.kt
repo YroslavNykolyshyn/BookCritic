@@ -49,6 +49,10 @@ class LibraryViewModel @Inject constructor(
             is LibraryUIAction.OnFavoriteBookClicked -> {
                updateFavorite(action.id)
             }
+
+            is LibraryUIAction.OnDeleteBook -> {
+                deleteBook(action.id)
+            }
         }
     }
 
@@ -71,6 +75,12 @@ class LibraryViewModel @Inject constructor(
                     )
                 }
             }
+        }
+    }
+
+    private fun deleteBook(id: String) {
+        viewModelScope.launch {
+            bookRepository.deleteBookById(bookId = id)
         }
     }
 

@@ -14,6 +14,7 @@ interface IBookRepository {
         selectedCoverUri: Uri?,
     )
     suspend fun deleteBook(book: BookData)
+    suspend fun deleteBookById(bookId: String)
 
     suspend fun updateBook(book: BookData)
 
@@ -27,4 +28,6 @@ interface IBookRepository {
 
     suspend fun addRecommendedBook(book: BookData, remoteCoverUrl: String?)
     suspend fun startReading(bookId: String)
+
+    suspend fun moveToShelf(bookId: String)
 }

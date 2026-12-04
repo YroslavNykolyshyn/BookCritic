@@ -120,7 +120,7 @@ fun LibraryScreen(
                 ) {
                     AppAddBookCard(
                         label = "Your library is empty.",
-                        description = "Add your first book and start tracking your reading journey.",
+                        description = "Add your first book or start tracking your reading journey.",
                         buttonText = "Add book to library",
                         icon = ImageVector.vectorResource(R.drawable.ic_library),
                         onClick = {
@@ -184,10 +184,10 @@ fun LibraryScreen(
                         SwipeableBookItem(
                             isFavorite = book.isFavorite,
                             bookId = book.id,
-                            type = SwipeItemType.Favorite,
-                            onAction = {
-                                onAction(LibraryUIAction.OnFavoriteBookClicked(book.id))
-                            },
+                            startAction = SwipeItemType.Delete,
+                            endAction = SwipeItemType.Favorite,
+                            onStartAction = { onAction(LibraryUIAction.OnDeleteBook(book.id)) },
+                            onEndAction = { onAction(LibraryUIAction.OnFavoriteBookClicked(book.id)) },
                         ) { cardModifier ->
                             LibraryBookItem(
                                 onClick = { onAction(LibraryUIAction.OnViewBookClicked(book.id)) },

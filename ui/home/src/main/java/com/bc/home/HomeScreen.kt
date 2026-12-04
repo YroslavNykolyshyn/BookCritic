@@ -127,15 +127,24 @@ fun HomeScreen(
                         }
                     )
                 } else {
-                    BookInProgressItem(
-                        book = uiState.bookInProgress,
-                        onUpdateProgress = {
-                            onAction(HomeUIAction.OnCurrentPageChanged(it))
-                        },
-                        onFinishBook = {
-                            onAction(HomeUIAction.OnFinishBookInProgress(uiState.bookInProgress.id))
+                    SwipeableBookItem(
+                        bookId = uiState.bookInProgress.id,
+                        startAction = SwipeItemType.Move,
+                        onStartAction = {
+                            onAction(HomeUIAction.OnMoveToShelf(uiState.bookInProgress))
                         }
-                    )
+                    ) { itemModifier ->
+                        BookInProgressItem(
+                            modifier = itemModifier,
+                            book = uiState.bookInProgress,
+                            onUpdateProgress = {
+                                onAction(HomeUIAction.OnCurrentPageChanged(it))
+                            },
+                            onFinishBook = {
+                                onAction(HomeUIAction.OnFinishBookInProgress(uiState.bookInProgress.id))
+                            }
+                        )
+                    }
                 }
             }
 
@@ -211,8 +220,8 @@ fun HomeScreen(
                 ) { book ->
                     SwipeableBookItem(
                         bookId = book.id,
-                        type = SwipeItemType.Delete,
-                        onAction = {
+                        startAction = SwipeItemType.Delete,
+                        onStartAction = {
                             onAction(HomeUIAction.OnDeleteBookToRead(book))
                         }
                     ) { cardModifier ->
@@ -431,14 +440,22 @@ fun BookToReadUIItem(
         horizontalArrangement = Arrangement.spacedBy(14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        BookCover(
-            book = book,
-            modifier = Modifier.size(
-                width = 64.dp,
-                height = 98.dp,
-            ),
-        )
-
+        if (book.coverPath.isNullOrEmpty()) {
+            Icon(
+                modifier = Modifier.size(
+                    width = 64.dp,
+                    height = 98.dp,
+                ), imageVector = Icons.Default.Book, contentDescription = null
+            )
+        } else {
+            BookCover(
+                book = book,
+                modifier = Modifier.size(
+                    width = 64.dp,
+                    height = 98.dp,
+                ),
+            )
+        }
         Column(
             modifier = Modifier.weight(1f),
             verticalArrangement = Arrangement.spacedBy(5.dp),
@@ -511,6 +528,7 @@ fun ShelfPickerSheet(
     ModalBottomSheet(
         onDismissRequest = { onAction(HomeUIAction.OnDismissShelfPicker) },
         sheetState = sheetState,
+        containerColor = colors.surface
     ) {
         LazyColumn(
             modifier = Modifier.fillMaxWidth(),

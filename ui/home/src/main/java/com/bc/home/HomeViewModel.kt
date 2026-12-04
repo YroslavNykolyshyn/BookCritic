@@ -60,6 +60,9 @@ class HomeViewModel @Inject constructor(
             HomeUIAction.OnPickFromShelf -> _uiState.update { it.copy(isShelfPickerVisible = true) }
             HomeUIAction.OnDismissShelfPicker -> _uiState.update { it.copy(isShelfPickerVisible = false) }
             is HomeUIAction.OnStartBookFromShelf -> startBookFromShelf(action.bookId)
+            is HomeUIAction.OnMoveToShelf -> {
+                moveToShelfFromInProgress(action.book)
+            }
         }
     }
 
@@ -111,6 +114,12 @@ class HomeViewModel @Inject constructor(
     private fun deleteBook(book: BookData) {
         viewModelScope.launch {
             bookRepository.deleteBook(book = book)
+        }
+    }
+
+    private fun moveToShelfFromInProgress(book: BookData) {
+        viewModelScope.launch {
+            bookRepository.moveToShelf(book.id)
         }
     }
 

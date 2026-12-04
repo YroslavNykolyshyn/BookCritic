@@ -59,6 +59,19 @@ interface BookDao {
     )
     suspend fun markAsReading(id: String, status: String, startedDate: Long)
 
+    @Query(
+        """
+    UPDATE book
+    SET status = :status,
+        startedDate = null
+    WHERE id = :id
+    """
+    )
+    suspend fun moveToShelf(id: String, status: String)
+
+    @Query("SELECT coverPath FROM book WHERE id = :id")
+    suspend fun getCoverPath(id: String): String?
+
     @Transaction
     suspend fun insertBookEnsuringGenre(book: BookEntity, genre: BookGenreEntity?) {
         val genreId = genre?.let { g ->
