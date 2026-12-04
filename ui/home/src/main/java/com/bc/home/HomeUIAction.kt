@@ -12,5 +12,5 @@ sealed interface HomeUIAction {
     data object OnPickFromShelf : HomeUIAction
     data object OnDismissShelfPicker : HomeUIAction
     data class OnStartBookFromShelf(val bookId: String) : HomeUIAction
-    data class OnDeleteBookFromInProgress(val book: BookData) : HomeUIAction
+    data class OnMoveToShelf(val book: BookData) : HomeUIAction
 }

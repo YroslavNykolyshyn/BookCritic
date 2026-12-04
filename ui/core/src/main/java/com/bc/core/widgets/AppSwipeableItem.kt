@@ -15,6 +15,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.MoveDown
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
@@ -39,6 +40,7 @@ import kotlin.math.roundToInt
 enum class SwipeItemType {
     Favorite,
     Delete,
+    Move
 }
 @Composable
 fun SwipeableBookItem(
@@ -146,6 +148,7 @@ private fun SwipeActionButton(
         }
 
         SwipeItemType.Delete -> Icons.Default.Delete
+        SwipeItemType.Move -> Icons.Default.MoveDown
     }
 
     val contentColor = when (type) {
@@ -155,6 +158,7 @@ private fun SwipeActionButton(
         }
 
         SwipeItemType.Delete -> Color.White
+        SwipeItemType.Move -> Color.White
     }
 
     val backgroundColor = when (type) {
@@ -164,6 +168,7 @@ private fun SwipeActionButton(
         }
 
         SwipeItemType.Delete -> Color(0xFFBA1A1A)
+        SwipeItemType.Move -> colors.primary
     }
 
     val contentDescription = when (type) {
@@ -172,6 +177,7 @@ private fun SwipeActionButton(
         }
 
         SwipeItemType.Delete -> "Delete book"
+        SwipeItemType.Move -> "Move book to shelf"
     }
 
     Surface(

@@ -129,9 +129,9 @@ fun HomeScreen(
                 } else {
                     SwipeableBookItem(
                         bookId = uiState.bookInProgress.id,
-                        startAction = SwipeItemType.Delete,
+                        startAction = SwipeItemType.Move,
                         onStartAction = {
-                            onAction(HomeUIAction.OnDeleteBookFromInProgress(uiState.bookInProgress))
+                            onAction(HomeUIAction.OnMoveToShelf(uiState.bookInProgress))
                         }
                     ) { itemModifier ->
                         BookInProgressItem(
@@ -440,14 +440,22 @@ fun BookToReadUIItem(
         horizontalArrangement = Arrangement.spacedBy(14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        BookCover(
-            book = book,
-            modifier = Modifier.size(
-                width = 64.dp,
-                height = 98.dp,
-            ),
-        )
-
+        if (book.coverPath.isNullOrEmpty()) {
+            Icon(
+                modifier = Modifier.size(
+                    width = 64.dp,
+                    height = 98.dp,
+                ), imageVector = Icons.Default.Book, contentDescription = null
+            )
+        } else {
+            BookCover(
+                book = book,
+                modifier = Modifier.size(
+                    width = 64.dp,
+                    height = 98.dp,
+                ),
+            )
+        }
         Column(
             modifier = Modifier.weight(1f),
             verticalArrangement = Arrangement.spacedBy(5.dp),
