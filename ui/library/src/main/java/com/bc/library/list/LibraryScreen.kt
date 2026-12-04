@@ -120,7 +120,7 @@ fun LibraryScreen(
                 ) {
                     AppAddBookCard(
                         label = "Your library is empty.",
-                        description = "Add your first book and start tracking your reading journey.",
+                        description = "Add your first book or start tracking your reading journey.",
                         buttonText = "Add book to library",
                         icon = ImageVector.vectorResource(R.drawable.ic_library),
                         onClick = {

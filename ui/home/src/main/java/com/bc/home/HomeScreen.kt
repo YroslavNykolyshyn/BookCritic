@@ -127,15 +127,24 @@ fun HomeScreen(
                         }
                     )
                 } else {
-                    BookInProgressItem(
-                        book = uiState.bookInProgress,
-                        onUpdateProgress = {
-                            onAction(HomeUIAction.OnCurrentPageChanged(it))
-                        },
-                        onFinishBook = {
-                            onAction(HomeUIAction.OnFinishBookInProgress(uiState.bookInProgress.id))
+                    SwipeableBookItem(
+                        bookId = uiState.bookInProgress.id,
+                        startAction = SwipeItemType.Delete,
+                        onStartAction = {
+                            onAction(HomeUIAction.OnDeleteBookFromInProgress(uiState.bookInProgress))
                         }
-                    )
+                    ) { itemModifier ->
+                        BookInProgressItem(
+                            modifier = itemModifier,
+                            book = uiState.bookInProgress,
+                            onUpdateProgress = {
+                                onAction(HomeUIAction.OnCurrentPageChanged(it))
+                            },
+                            onFinishBook = {
+                                onAction(HomeUIAction.OnFinishBookInProgress(uiState.bookInProgress.id))
+                            }
+                        )
+                    }
                 }
             }
 

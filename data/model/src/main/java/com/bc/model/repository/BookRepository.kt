@@ -167,6 +167,13 @@ class BookRepository @Inject constructor(
         )
     }
 
+    override suspend fun moveToShelf(bookId: String) {
+        dao.moveToShelf(
+            id = bookId,
+            status = ReadingStatus.TO_READ.value
+        )
+    }
+
     companion object {
         private const val TAG = "BookRepository"
     }

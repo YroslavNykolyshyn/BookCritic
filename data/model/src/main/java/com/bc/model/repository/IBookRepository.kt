@@ -28,4 +28,6 @@ interface IBookRepository {
 
     suspend fun addRecommendedBook(book: BookData, remoteCoverUrl: String?)
     suspend fun startReading(bookId: String)
+
+    suspend fun moveToShelf(bookId: String)
 }
