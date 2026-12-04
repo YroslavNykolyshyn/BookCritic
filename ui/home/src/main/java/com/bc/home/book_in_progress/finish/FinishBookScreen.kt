@@ -81,6 +81,7 @@ fun FinishBookScreen(
             onAddCustomGenre = {
                 onAction(FinishBookUIAction.OnCustomGenreAdded(it))
             },
+            validationErrors = state.validationErrors,
         )
     }
 }

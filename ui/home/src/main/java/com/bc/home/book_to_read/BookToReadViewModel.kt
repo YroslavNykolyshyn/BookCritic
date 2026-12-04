@@ -4,6 +4,8 @@ import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.bc.core.navigation.INavigation
+import com.bc.core.utils.BookValidationError
+import com.bc.core.utils.BookValidator
 import com.bc.model.repository.BookData
 import com.bc.model.repository.BookGenre
 import com.bc.model.repository.IBookRepository
@@ -38,9 +40,7 @@ class BookToReadViewModel @Inject constructor(
             }
 
             is BookToReadUIAction.OnPageChanged -> {
-                updateBookItem {
-                    copy(totalPages = action.value)
-                }
+                updateTotalPagesField(action.value)
             }
 
             BookToReadUIAction.OnSaveClicked -> {
@@ -51,11 +51,21 @@ class BookToReadViewModel @Inject constructor(
                 updateBookItem {
                     copy(name = action.value)
                 }
+                update {
+                    copy(
+                        validationErrors = validationErrors - BookValidationError.EmptyTitle
+                    )
+                }
             }
 
             is BookToReadUIAction.OnAuthorChanged -> {
                 updateBookItem {
                     copy(author = action.value)
+                }
+                update {
+                    copy(
+                        validationErrors = validationErrors - BookValidationError.EmptyAuthor
+                    )
                 }
             }
 
@@ -74,6 +84,19 @@ class BookToReadViewModel @Inject constructor(
     private fun saveBookInProgress() {
         val item = _uiState.value.bookToReadItem
 
+        val validation = BookValidator.validate(
+            title = item.name,
+            author = item.author,
+            totalPages = item.totalPages.toLongOrNull() ?: 0,
+        )
+
+        if (!validation.isValid) {
+            update {
+                copy(validationErrors = validation.errors)
+            }
+            return
+        }
+
         viewModelScope.launch {
             bookRepository.saveBook(
                 book = BookData(
@@ -81,7 +104,7 @@ class BookToReadViewModel @Inject constructor(
                     title = item.name.trim(),
                     author = item.author.trim(),
                     status = ReadingStatus.TO_READ,
-                    totalPages = item.totalPages.toLong(),
+                    totalPages = item.totalPages.toLongOrNull(),
                     genre = item.genre,
                 ),
                 selectedCoverUri = item.selectedCoverUri?.let(Uri::parse),
@@ -96,6 +119,23 @@ class BookToReadViewModel @Inject constructor(
             updateBookItem {
                 copy(genre = newGenre)
             }
+        }
+    }
+
+    private fun updateTotalPagesField(value: String) {
+        updateBookItem {
+            copy(totalPages = value)
+        }
+        update {
+            copy(
+                validationErrors = if (
+                    value.toLongOrNull()?.let { it > 0 } == true
+                ) {
+                    validationErrors - BookValidationError.InvalidTotalPages
+                } else {
+                    validationErrors
+                },
+            )
         }
     }
 

@@ -5,6 +5,8 @@ import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.bc.core.navigation.INavigation
+import com.bc.core.utils.BookValidationError
+import com.bc.core.utils.BookValidator
 import com.bc.model.repository.BookData
 import com.bc.model.repository.BookGenre
 import com.bc.model.repository.IBookRepository
@@ -50,12 +52,27 @@ class AddBookViewModel @Inject constructor(
                 }
             }
 
-            is AddBookUIAction.OnTitleChanged -> updateBookItem {
-                copy(title = action.value)
+            is AddBookUIAction.OnTitleChanged -> {
+                updateBookItem {
+                    copy(title = action.value)
+                }
+                update {
+                    copy(
+                        validationErrors = validationErrors - BookValidationError.EmptyAuthor
+                    )
+                }
             }
 
-            is AddBookUIAction.OnAuthorChanged -> updateBookItem {
-                copy(author = action.value)
+            is AddBookUIAction.OnAuthorChanged -> {
+                updateBookItem {
+                    copy(author = action.value)
+
+                }
+                update {
+                    copy(
+                        validationErrors = validationErrors - BookValidationError.EmptyAuthor
+                    )
+                }
             }
 
             is AddBookUIAction.OnStatusChanged -> updateBookItem {
@@ -90,9 +107,7 @@ class AddBookViewModel @Inject constructor(
                 addCustomGenre(action.name)
             }
 
-            is AddBookUIAction.OnTotalPagesChanged -> updateBookItem {
-                copy(totalPages = totalPages)
-            }
+            is AddBookUIAction.OnTotalPagesChanged -> updateTotalPagesField(action.value)
         }
     }
 
@@ -104,7 +119,18 @@ class AddBookViewModel @Inject constructor(
         val item = state.bookItem
         val title = item.title.trim()
 
-        if (title.isBlank()) return
+        val validation = BookValidator.validate(
+            title = item.title,
+            author = item.author,
+            totalPages = item.totalPages.toLongOrNull() ?: 0,
+        )
+
+        if (!validation.isValid) {
+            update {
+                copy(validationErrors = validation.errors)
+            }
+            return
+        }
 
         // Set the guard before the first suspension.
         _uiState.update { it.copy(isSaving = true) }
@@ -119,7 +145,7 @@ class AddBookViewModel @Inject constructor(
                 rating = item.rating,
                 startedDate = item.startedDate,
                 finishedDate = item.finishedDate,
-                totalPages = item.totalPages.toLong(),
+                totalPages = item.totalPages.toLongOrNull(),
                 summary = item.summary.trim(),
                 note = item.note.trim(),
                 coverPath = null,
@@ -166,6 +192,23 @@ class AddBookViewModel @Inject constructor(
             updateBookItem {
                 copy(genre = newGenre)
             }
+        }
+    }
+
+    private fun updateTotalPagesField(value: String) {
+        updateBookItem {
+            copy(totalPages = value)
+        }
+        update {
+            copy(
+                validationErrors = if (
+                    value.toLongOrNull()?.let { it > 0 } == true
+                ) {
+                    validationErrors - BookValidationError.InvalidTotalPages
+                } else {
+                    validationErrors
+                },
+            )
         }
     }
 

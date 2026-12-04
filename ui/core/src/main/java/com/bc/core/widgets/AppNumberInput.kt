@@ -20,7 +20,6 @@ import androidx.compose.ui.unit.dp
 import com.bc.core.theme.AppTheme
 
 
-
 @Composable
 fun AppNumberInput(
     label: String,
@@ -30,8 +29,10 @@ fun AppNumberInput(
     placeholder: String = "",
     height: Dp? = null,
     readOnly: Boolean = false,
+    isRequiredError: Boolean = false,
 ) {
     val fieldShape = RoundedCornerShape(17.dp)
+    val errorMessage = if (isRequiredError) "Field is required" else null
 
     Column(
         modifier = modifier,
@@ -64,16 +65,28 @@ fun AppNumberInput(
             },
             singleLine = true,
             shape = fieldShape,
+            isError = isRequiredError,
+            supportingText = {
+                errorMessage?.let { Text(it) }
+            },
             keyboardOptions = KeyboardOptions(
                 keyboardType = KeyboardType.Number,
             ),
             colors = OutlinedTextFieldDefaults.colors(
                 focusedTextColor = AppTheme.colors.textPrimary,
                 unfocusedTextColor = AppTheme.colors.textPrimary,
+
                 focusedContainerColor = AppTheme.colors.inputBackground,
                 unfocusedContainerColor = Color(0xFFFFFCF8),
+
+                errorContainerColor = Color(0xFFFFF1ED),
+
                 focusedBorderColor = Color(0xFF79543E),
                 unfocusedBorderColor = Color(0xFFE8DED2),
+
+                errorBorderColor = Color(0xFFBA5145),
+                focusedSupportingTextColor = Color(0xFFBA5145),
+
                 cursorColor = Color(0xFF79543E),
             ),
             textStyle = MaterialTheme.typography.bodyLarge,
