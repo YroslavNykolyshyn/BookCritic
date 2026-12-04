@@ -98,9 +98,10 @@ fun BookToReadListScreen(
                 key = { it.id },
             ) { book ->
                 SwipeableBookItem(
-                    bookId = book.id, type = SwipeItemType.Delete, onAction = {
-                        onAction(BookToReadListUIAction.OnDeleteBookToRead(book))
-                    }) { cardModifier ->
+                    bookId = book.id,
+                    startAction = SwipeItemType.Delete,
+                    onStartAction = { onAction(BookToReadListUIAction.OnDeleteBookToRead(book)) }
+                ) { cardModifier ->
                     BookToReadUIItem(
                         modifier = cardModifier,
                         book = book,
@@ -399,6 +400,7 @@ fun OfflineDialog(
     val context = LocalContext.current
 
     AlertDialog(
+        containerColor = AppTheme.colors.surface,
         onDismissRequest = onDismiss,
         icon = { Icon(Icons.Default.WifiOff, contentDescription = null) },
         title = { Text("You're offline") },

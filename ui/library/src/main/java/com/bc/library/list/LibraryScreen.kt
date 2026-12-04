@@ -184,10 +184,10 @@ fun LibraryScreen(
                         SwipeableBookItem(
                             isFavorite = book.isFavorite,
                             bookId = book.id,
-                            type = SwipeItemType.Favorite,
-                            onAction = {
-                                onAction(LibraryUIAction.OnFavoriteBookClicked(book.id))
-                            },
+                            startAction = SwipeItemType.Delete,
+                            endAction = SwipeItemType.Favorite,
+                            onStartAction = { onAction(LibraryUIAction.OnDeleteBook(book.id)) },
+                            onEndAction = { onAction(LibraryUIAction.OnFavoriteBookClicked(book.id)) },
                         ) { cardModifier ->
                             LibraryBookItem(
                                 onClick = { onAction(LibraryUIAction.OnViewBookClicked(book.id)) },

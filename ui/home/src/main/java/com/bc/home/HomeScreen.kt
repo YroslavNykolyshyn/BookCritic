@@ -211,8 +211,8 @@ fun HomeScreen(
                 ) { book ->
                     SwipeableBookItem(
                         bookId = book.id,
-                        type = SwipeItemType.Delete,
-                        onAction = {
+                        startAction = SwipeItemType.Delete,
+                        onStartAction = {
                             onAction(HomeUIAction.OnDeleteBookToRead(book))
                         }
                     ) { cardModifier ->
@@ -511,6 +511,7 @@ fun ShelfPickerSheet(
     ModalBottomSheet(
         onDismissRequest = { onAction(HomeUIAction.OnDismissShelfPicker) },
         sheetState = sheetState,
+        containerColor = colors.surface
     ) {
         LazyColumn(
             modifier = Modifier.fillMaxWidth(),
