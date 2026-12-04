@@ -34,6 +34,8 @@ android {
 }
 
 dependencies {
+    api(project(":sharedapp"))
+
     implementation(project(":data:model"))
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)

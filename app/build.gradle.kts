@@ -43,6 +43,7 @@ dependencies {
     implementation(project(":ui:library"))
     implementation(project(":ui:home"))
     implementation(project(":ui:core"))
+    implementation(project(":sharedapp"))
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.compose.material3)
