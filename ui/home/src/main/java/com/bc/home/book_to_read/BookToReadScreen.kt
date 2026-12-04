@@ -96,7 +96,7 @@ fun BookToReadScreen(
         modifier = Modifier.imePadding(),
         topBar = {
             AppTopBar(
-                title = stringResource(R.string.add_book_in_progress),
+                title = stringResource(R.string.add_book_to_read),
                 onAction = {
                     onAction(BookToReadUIAction.OnBackClicked)
                 },

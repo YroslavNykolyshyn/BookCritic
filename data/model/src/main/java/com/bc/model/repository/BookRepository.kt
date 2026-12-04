@@ -148,6 +148,13 @@ class BookRepository @Inject constructor(
         }
     }
 
+    override suspend fun startReading(bookId: String) {
+        dao.markAsReading(
+            id = bookId,
+            status = ReadingStatus.READING.value,
+            startedDate = System.currentTimeMillis(),
+        )
+    }
 
     companion object {
         private const val TAG = "BookRepository"

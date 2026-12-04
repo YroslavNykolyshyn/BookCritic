@@ -48,6 +48,17 @@ interface BookDao {
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertGenre(genre: BookGenreEntity)
 
+    @Query(
+        """
+    UPDATE book
+    SET status = :status,
+        startedDate = :startedDate,
+        currentPage = COALESCE(currentPage, 0)
+    WHERE id = :id
+    """
+    )
+    suspend fun markAsReading(id: String, status: String, startedDate: Long)
+
     @Transaction
     suspend fun insertBookEnsuringGenre(book: BookEntity, genre: BookGenreEntity?) {
         val genreId = genre?.let { g ->

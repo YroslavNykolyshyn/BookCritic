@@ -5,6 +5,7 @@
 
     <string name="add_book_in_progress">Add Book In Progress</string>
     <string name="finish_book_in_progress">Finish Book In Progress</string>
+    <string name="add_book_to_read">Add Book To Read</string>
 
     <!-- Book cover -->
     <string name="book_cover_description">Book cover</string>

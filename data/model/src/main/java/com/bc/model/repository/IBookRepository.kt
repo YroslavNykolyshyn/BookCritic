@@ -26,4 +26,5 @@ interface IBookRepository {
     suspend fun seedPredefinedGenres()
 
     suspend fun addRecommendedBook(book: BookData, remoteCoverUrl: String?)
+    suspend fun startReading(bookId: String)
 }

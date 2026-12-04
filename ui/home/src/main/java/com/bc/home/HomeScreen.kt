@@ -27,12 +27,17 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.AutoStories
 import androidx.compose.material.icons.filled.Book
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -58,6 +63,7 @@ import com.bc.core.widgets.SwipeItemType
 import com.bc.core.widgets.SwipeableBookItem
 import com.bc.core.widgets.displayName
 import com.bc.model.repository.BookData
+import java.io.File
 import kotlin.math.roundToInt
 
 
@@ -75,6 +81,15 @@ fun HomeScreen(
             AppCircularLoadingIndicator()
         }
     } else {
+
+        if (uiState.isShelfPickerVisible) {
+            ShelfPickerSheet(
+                books = uiState.booksToRead,
+                isStarting = uiState.isStartingBook,
+                onAction = onAction,
+            )
+        }
+
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize(),
@@ -105,7 +120,11 @@ fun HomeScreen(
                         icon = Icons.Default.AutoStories,
                         label = "Your next chapter starts here.",
                         description = "Add what you’re reading now.",
-                        buttonText = "Add your first book"
+                        buttonText = "Add your first book",
+                        secondButtonText = if (uiState.booksToRead.isEmpty()) null else "Add a book from shelf",
+                        secondOnClick = {
+                            onAction(HomeUIAction.OnPickFromShelf)
+                        }
                     )
                 } else {
                     BookInProgressItem(
@@ -475,6 +494,88 @@ private fun BookCover(
             .clip(RoundedCornerShape(5.dp)),
         contentScale = ContentScale.Crop,
     )
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun ShelfPickerSheet(
+    books: List<BookData>,
+    isStarting: Boolean,
+    onAction: (HomeUIAction) -> Unit,
+) {
+    val sheetState = rememberBottomSheetState(
+        initialValue = SheetValue.Hidden,
+        enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
+    )
+
+    ModalBottomSheet(
+        onDismissRequest = { onAction(HomeUIAction.OnDismissShelfPicker) },
+        sheetState = sheetState,
+    ) {
+        LazyColumn(
+            modifier = Modifier.fillMaxWidth(),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            item {
+                Text(
+                    text = "What are you starting?",
+                    style = MaterialTheme.typography.headlineSmall.copy(fontFamily = DMSerifDisplay),
+                )
+            }
+            if (isStarting) item { LinearProgressIndicator(Modifier.fillMaxWidth()) }
+
+            if (books.isEmpty()) {
+                item { Text("Your shelf is empty.") }
+            } else {
+                items(books, key = { it.id }) { book ->
+                    ShelfBookRow(
+                        book = book,
+                        enabled = !isStarting,
+                        onClick = { onAction(HomeUIAction.OnStartBookFromShelf(book.id)) },
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ShelfBookRow(book: BookData, enabled: Boolean, onClick: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(12.dp))
+            .clickable(enabled = enabled, onClick = onClick)
+            .padding(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        AsyncImage(
+            model = book.coverPath?.let { File(it) },
+            contentDescription = book.title,
+            modifier = Modifier
+                .size(width = 56.dp, height = 84.dp)
+                .clip(RoundedCornerShape(6.dp))
+                .background(MaterialTheme.colorScheme.surfaceVariant),
+            contentScale = ContentScale.Crop,
+        )
+        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(
+                book.title,
+                style = MaterialTheme.typography.titleMedium,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
+            )
+            Text(
+                book.author,
+                style = MaterialTheme.typography.bodyMedium,
+                color = colors.secondary
+            )
+            book.totalPages?.takeIf { it > 0 }?.let {
+                Text("$it pages", style = MaterialTheme.typography.labelMedium)
+            }
+        }
+    }
 }
 
 @Preview
