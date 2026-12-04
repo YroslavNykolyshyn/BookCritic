@@ -7,7 +7,9 @@ import com.bc.model.repository.RecommendedBook
 data class BookToReadListUiState(
     val books: List<BookData> = emptyList(),
     val recommendation: RecommendationUIState = RecommendationUIState(),
-)
+    val isOnline: Boolean = true,
+    val isOfflineDialogVisible: Boolean = false,
+    )
 
 data class RecommendationUIState(
     val isVisible: Boolean = false,

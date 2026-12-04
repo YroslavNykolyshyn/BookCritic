@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -33,6 +34,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Image
+import androidx.compose.material.icons.filled.SearchOff
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Star
@@ -54,6 +56,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -82,26 +85,24 @@ fun LibraryScreen(
         containerColor = colors.background,
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
-            if (state.books.isNotEmpty()) {
-                LibraryToolbar(
-                    query = state.searchQuery,
-                    onQueryChange = {
-                        onAction(LibraryUIAction.OnSearchChanged(it))
-                    },
-                    onSearchStopped = {
-                        onAction(LibraryUIAction.OnSearchStopped)
-                    },
-                    onAddBookClick = {
-                        onAction(LibraryUIAction.OnAddBookClicked)
-                    },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(
-                            horizontal = AppTheme.dimensions.paddingSmall,
-                            vertical = AppTheme.dimensions.paddingExtraSmall,
-                        ),
-                )
-            }
+            LibraryToolbar(
+                query = state.searchQuery,
+                onQueryChange = {
+                    onAction(LibraryUIAction.OnSearchChanged(it))
+                },
+                onSearchStopped = {
+                    onAction(LibraryUIAction.OnSearchStopped)
+                },
+                onAddBookClick = {
+                    onAction(LibraryUIAction.OnAddBookClicked)
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(
+                        horizontal = AppTheme.dimensions.paddingSmall,
+                        vertical = AppTheme.dimensions.paddingExtraSmall,
+                    ),
+            )
         },
     ) { innerPadding ->
         when {
@@ -109,7 +110,7 @@ fun LibraryScreen(
                 AppCircularLoadingIndicator()
             }
 
-            state.books.isEmpty() -> {
+            state.books.isEmpty() && state.searchQuery.isBlank() -> {
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
@@ -127,6 +128,14 @@ fun LibraryScreen(
                         },
                     )
                 }
+            }
+
+            state.books.isEmpty() && state.searchQuery.isNotBlank() -> {
+                EmptyBooksContent(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(innerPadding)
+                )
             }
 
             else -> {
@@ -397,6 +406,40 @@ private fun ToolbarActionButton(
         Icon(
             imageVector = icon,
             contentDescription = description,
+        )
+    }
+}
+
+@Composable
+private fun EmptyBooksContent(
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier = modifier.padding(24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
+        Icon(
+            imageVector = Icons.Default.SearchOff,
+            contentDescription = null,
+            modifier = Modifier.size(72.dp),
+            tint = MaterialTheme.colorScheme.primary
+        )
+
+        Spacer(Modifier.height(16.dp))
+
+        Text(
+            text = "Your library is empty",
+            style = MaterialTheme.typography.titleLarge
+        )
+
+        Spacer(Modifier.height(8.dp))
+
+        Text(
+            text = "Try another title or author.",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center
         )
     }
 }

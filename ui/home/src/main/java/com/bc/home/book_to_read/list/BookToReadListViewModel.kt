@@ -13,12 +13,15 @@ import com.bc.model.repository.IBookRepository
 import com.bc.model.repository.ReadingStatus
 import com.bc.model.repository.RecommendedBook
 import com.bc.model.repository.recommendation.IRecommendationRepository
+import com.bc.sharedapp.network.INetworkMonitor
 import dagger.hilt.android.lifecycle.HiltViewModel
 import jakarta.inject.Inject
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import toBookData
@@ -29,7 +32,8 @@ import kotlin.coroutines.cancellation.CancellationException
 class BookToReadListViewModel @Inject constructor(
     private val navigation: INavigation,
     private val bookRepository: IBookRepository,
-    private val recommendationRepository: IRecommendationRepository
+    private val recommendationRepository: IRecommendationRepository,
+    private val networkMonitor: INetworkMonitor,
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(BookToReadListUiState())
     val uiState: StateFlow<BookToReadListUiState> = _uiState.asStateFlow()
@@ -37,6 +41,17 @@ class BookToReadListViewModel @Inject constructor(
     private var searchJob: Job? = null
 
     init {
+        networkMonitor.isOnlineFlow
+            .onEach { online ->
+                _uiState.update {
+                    it.copy(
+                        isOnline = online,
+                        isOfflineDialogVisible = it.isOfflineDialogVisible && !online,
+                    )
+                }
+            }
+            .launchIn(viewModelScope)
+
         loadBooks()
     }
 
@@ -53,9 +68,17 @@ class BookToReadListViewModel @Inject constructor(
             is BookToReadListUIAction.OnDeleteBookToRead -> {
                 deleteBook(action.book)
             }
+
             is BookToReadListUIAction.OnRecommendedBookPicked -> pickBook(action.book)
             BookToReadListUIAction.OnSearchRecommendations -> searchRecommendations()
-            BookToReadListUIAction.OnAddRecommendationBook -> openRecommendations()
+            BookToReadListUIAction.OnAddRecommendationBook -> {
+                if (_uiState.value.isOnline) {
+                    openRecommendations()
+                } else {
+                    _uiState.update { it.copy(isOfflineDialogVisible = true) }
+                }
+            }
+
             is BookToReadListUIAction.OnGenreToggled -> updateRecommendation { toggleGenre(action.genre) }
             BookToReadListUIAction.OnAddCustomGenreClicked -> updateRecommendation {
                 copy(
@@ -75,6 +98,8 @@ class BookToReadListViewModel @Inject constructor(
             }
 
             BookToReadListUIAction.OnDismissRecommendations -> closeRecommendations()
+            BookToReadListUIAction.OnDismissOfflineDialog ->
+                _uiState.update { it.copy(isOfflineDialogVisible = false) }
         }
     }
 
@@ -118,12 +143,14 @@ class BookToReadListViewModel @Inject constructor(
                     Log.d("Recs", "ui books=${books.size}")
                 }
                 .onFailure {
+                    val offline = !networkMonitor.isOnline()
                     updateRecommendation {
                         copy(
                             isLoading = false,
                             hasSearched = true,
                             books = emptyList(),
-                            error = "Couldn't load recommendations. Check your connection and try again.",
+                            error = if (offline) "You're offline. Connect to the internet to get recommendations."
+                            else "Couldn't load recommendations. Please try again.",
                         )
                     }
                 }

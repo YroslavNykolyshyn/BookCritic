@@ -18,4 +18,5 @@ sealed interface BookToReadListUIAction {
     data class OnCustomGenreInputChanged(val value: String) : BookToReadListUIAction
     data object OnConfirmCustomGenre : BookToReadListUIAction
     data object OnCancelCustomGenre : BookToReadListUIAction
+    data object OnDismissOfflineDialog : BookToReadListUIAction
 }
