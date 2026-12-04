@@ -35,6 +35,7 @@ import coil3.compose.AsyncImage
 import com.bc.core.R
 import com.bc.core.theme.AppTheme
 import com.bc.core.theme.AppTheme.colors
+import com.bc.core.utils.BookValidationError
 import com.bc.model.repository.BookGenre
 import com.bc.core.R as CoreR
 
@@ -64,6 +65,7 @@ fun BookContentLayout(
     onAddCustomGenre: (String) -> Unit,
     paddingValues: PaddingValues,
     selectedCoverUri: String?,
+    validationErrors: Set<BookValidationError> = emptySet(),
     isPinned: Boolean = false,
 ) {
     Column(
@@ -194,6 +196,7 @@ fun BookContentLayout(
                     onTitleChanged(it)
                 },
                 readOnly = !isEditable,
+                isRequiredError = BookValidationError.EmptyTitle in validationErrors,
             )
 
             // Author
@@ -205,6 +208,7 @@ fun BookContentLayout(
                     onAuthorChanged(it)
                 },
                 readOnly = !isEditable,
+                isRequiredError = BookValidationError.EmptyAuthor in validationErrors,
             )
 
             // Genre
@@ -247,7 +251,8 @@ fun BookContentLayout(
                 placeholder = stringResource(R.string.book_page_count_placeholder),
                 onAction = {
                     onTotalPagesChanged(it)
-                }
+                },
+                isRequiredError = BookValidationError.InvalidTotalPages in validationErrors,
             )
 
             // Summary

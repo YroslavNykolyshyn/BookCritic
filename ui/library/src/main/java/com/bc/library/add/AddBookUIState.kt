@@ -1,5 +1,6 @@
 package com.bc.library.add
 
+import com.bc.core.utils.BookValidationError
 import com.bc.model.repository.BookGenre
 import com.bc.model.repository.ReadingStatus
 
@@ -7,6 +8,7 @@ data class AddBookUiState(
     val isSaving: Boolean = false,
     val bookItem: AddBookItem = AddBookItem(),
     val readBookCount: Int = 0,
+    val validationErrors: Set<BookValidationError> = emptySet(),
     )
 
 data class AddBookItem(

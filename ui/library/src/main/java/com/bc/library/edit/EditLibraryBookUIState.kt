@@ -1,11 +1,13 @@
 package com.bc.library.edit
 
+import com.bc.core.utils.BookValidationError
 import com.bc.model.repository.BookGenre
 
 data class EditLibraryBookUIState(
     val isLoading: Boolean = false,
     val bookItem: EditLibraryBookItem = EditLibraryBookItem(),
     val isEditing: Boolean = false,
+    val validationErrors: Set<BookValidationError> = emptySet(),
     )
 
 data class EditLibraryBookItem(

@@ -5,6 +5,8 @@ import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.bc.core.navigation.INavigation
+import com.bc.core.utils.BookValidationError
+import com.bc.core.utils.BookValidator
 import com.bc.model.repository.BookData
 import com.bc.model.repository.BookGenre
 import com.bc.model.repository.IBookRepository
@@ -106,12 +108,26 @@ class EditLibraryBookViewModel @AssistedInject constructor(
                 }
             }
 
-            is EditLibraryBookUIAction.OnTitleChanged -> updateBookItem {
-                copy(title = action.value)
+            is EditLibraryBookUIAction.OnTitleChanged -> {
+                updateBookItem {
+                    copy(title = action.value)
+                }
+                update {
+                    copy(
+                        validationErrors = validationErrors - BookValidationError.EmptyTitle
+                    )
+                }
             }
 
-            is EditLibraryBookUIAction.OnAuthorChanged -> updateBookItem {
-                copy(author = action.value)
+            is EditLibraryBookUIAction.OnAuthorChanged -> {
+                updateBookItem {
+                    copy(author = action.value)
+                }
+                update {
+                    copy(
+                        validationErrors = validationErrors - BookValidationError.EmptyAuthor
+                    )
+                }
             }
 
             is EditLibraryBookUIAction.OnRatingChanged -> updateBookItem {
@@ -141,9 +157,7 @@ class EditLibraryBookViewModel @AssistedInject constructor(
                 copy(genre = action.genre)
             }
 
-            is EditLibraryBookUIAction.OnTotalPagesChanged -> updateBookItem {
-                copy(totalPages = totalPages)
-            }
+            is EditLibraryBookUIAction.OnTotalPagesChanged -> updateTotalPagesField(action.value)
         }
     }
 
@@ -165,6 +179,21 @@ class EditLibraryBookViewModel @AssistedInject constructor(
 
         try {
             val item = editValue.bookItem
+
+            val validation = BookValidator.validate(
+                title = item.title,
+                author = item.author,
+                totalPages = item.totalPages.toLongOrNull() ?: 0,
+            )
+
+            if (!validation.isValid) {
+                _uiState.update { state ->
+                    state.copy(
+                        validationErrors = validation.errors,
+                    )
+                }
+                return
+            }
 
             val bookItem = BookData(
                 id = bookId,
@@ -220,6 +249,31 @@ class EditLibraryBookViewModel @AssistedInject constructor(
             updateBookItem {
                 copy(genre = newGenre)
             }
+        }
+    }
+
+    private fun updateTotalPagesField(value: String) {
+        updateBookItem {
+            copy(totalPages = value)
+        }
+        update {
+           copy(
+                validationErrors = if (
+                    value.toLongOrNull()?.let { it > 0 } == true
+                ) {
+                    validationErrors - BookValidationError.InvalidTotalPages
+                } else {
+                    validationErrors
+                },
+            )
+        }
+    }
+
+    private inline fun update(
+        transform: EditLibraryBookUIState.() -> EditLibraryBookUIState,
+    ) {
+        _uiState.update { current ->
+            current.transform()
         }
     }
 

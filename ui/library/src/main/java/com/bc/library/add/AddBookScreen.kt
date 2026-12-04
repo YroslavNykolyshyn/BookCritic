@@ -139,7 +139,8 @@ fun AddBookScreen(
                 onAction(AddBookUIAction.OnCustomGenreAdded(it))
             },
             selectedCoverUri = state.bookItem.selectedCoverUri,
-        )
+            validationErrors = state.validationErrors,
+            )
 
         if (state.isSaving) {
             AppCircularLoadingIndicator()

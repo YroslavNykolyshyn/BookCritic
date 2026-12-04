@@ -46,6 +46,7 @@ import coil3.compose.AsyncImage
 import com.bc.core.R
 import com.bc.core.theme.AppTheme
 import com.bc.core.theme.AppTheme.colors
+import com.bc.core.utils.BookValidationError
 import com.bc.core.utils.CameraImageProvider.createImageUri
 import com.bc.core.widgets.AppBottomBarButton
 import com.bc.core.widgets.AppModalBottomSheet
@@ -209,6 +210,7 @@ fun BookToReadScreen(
                     onAction = {
                         onAction(BookToReadUIAction.OnTitleChanged(it))
                     },
+                    isRequiredError = BookValidationError.EmptyTitle in state.validationErrors,
                 )
 
                 // Author
@@ -219,6 +221,7 @@ fun BookToReadScreen(
                     onAction = {
                         onAction(BookToReadUIAction.OnAuthorChanged(it))
                     },
+                    isRequiredError = BookValidationError.EmptyAuthor in state.validationErrors,
                 )
 
                 // Genre
@@ -238,9 +241,9 @@ fun BookToReadScreen(
                     placeholder = stringResource(R.string.book_page_count_placeholder),
                     onAction = {
                         onAction(BookToReadUIAction.OnPageChanged(it))
-                    }
+                    },
+                    isRequiredError = BookValidationError.InvalidTotalPages in state.validationErrors,
                 )
-
             }
         }
     }

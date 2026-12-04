@@ -1,5 +1,6 @@
 package com.bc.home.book_in_progress.finish
 
+import com.bc.core.utils.BookValidationError
 import com.bc.model.repository.BookData
 import com.bc.model.repository.BookGenre
 
@@ -12,4 +13,5 @@ data class FinishBookUIState(
     val note: String = "",
     val genre: BookGenre? = null,
     val totalPages: String = "",
+    val validationErrors: Set<BookValidationError> = emptySet(),
 )

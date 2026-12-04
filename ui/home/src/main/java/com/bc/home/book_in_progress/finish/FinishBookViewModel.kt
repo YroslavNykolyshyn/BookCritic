@@ -3,6 +3,7 @@ package com.bc.home.book_in_progress.finish
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.bc.core.navigation.INavigation
+import com.bc.core.utils.BookValidator
 import com.bc.model.repository.BookGenre
 import com.bc.model.repository.IBookRepository
 import com.bc.model.repository.ReadingStatus
@@ -98,6 +99,19 @@ class FinishBookViewModel @AssistedInject constructor(
     private fun finishBook() {
         val state = _uiState.value
         val book = state.book ?: return
+
+        val validation = BookValidator.validate(
+            title = book.title,
+            author = book.author,
+            totalPages = book.totalPages ?: 0,
+        )
+
+        if (!validation.isValid) {
+            update {
+                copy(validationErrors = validation.errors)
+            }
+            return
+        }
 
         viewModelScope.launch {
             _uiState.update { it.copy(isSaving = true) }

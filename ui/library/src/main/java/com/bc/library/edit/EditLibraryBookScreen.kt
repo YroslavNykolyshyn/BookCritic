@@ -147,6 +147,7 @@ fun EditLibraryBookScreen(
                 onAddCustomGenre = { onAction(EditLibraryBookUIAction.OnCustomGenreAdded(it)) },
                 selectedCoverUri = state.bookItem.selectedCoverUri
                     ?: state.bookItem.bookCover,
+                validationErrors = state.validationErrors,
             )
         }
     }
